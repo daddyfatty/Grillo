@@ -84,7 +84,7 @@ export default function HomePage() {
           {winterLoading ? (
             <ProductGridSkeleton count={4} />
           ) : winterProducts && winterProducts.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {winterProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -145,7 +145,7 @@ export default function HomePage() {
         {productsLoading ? (
           <ProductGridSkeleton count={8} />
         ) : featuredProducts && featuredProducts.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {featuredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
