@@ -1,16 +1,194 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import { log } from "./index";
+
+const WP_URL = process.env.WORDPRESS_URL || "https://www.grilloservices.com";
+const WC_KEY = process.env.WC_CONSUMER_KEY || "";
+const WC_SECRET = process.env.WC_CONSUMER_SECRET || "";
+
+function getWcAuth(): string {
+  if (!WC_KEY || !WC_SECRET) return "";
+  return `consumer_key=${WC_KEY}&consumer_secret=${WC_SECRET}`;
+}
+
+async function wcFetch(endpoint: string, params: Record<string, string> = {}) {
+  const auth = getWcAuth();
+  const queryParams = new URLSearchParams(params);
+  if (auth) {
+    queryParams.append("consumer_key", WC_KEY);
+    queryParams.append("consumer_secret", WC_SECRET);
+  }
+  const separator = queryParams.toString() ? "?" : "";
+  const url = `${WP_URL}/wp-json/wc/v3/${endpoint}${separator}${queryParams.toString()}`;
+
+  log(`WC API: ${endpoint}`, "woocommerce");
+
+  const response = await fetch(url, {
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    log(`WC API Error ${response.status}: ${errorText.substring(0, 200)}`, "woocommerce");
+    throw new Error(`WooCommerce API error: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+async function wpFetch(endpoint: string, params: Record<string, string> = {}) {
+  const queryParams = new URLSearchParams(params);
+  const separator = queryParams.toString() ? "?" : "";
+  const url = `${WP_URL}/wp-json/wp/v2/${endpoint}${separator}${queryParams.toString()}`;
+
+  log(`WP API: ${endpoint}`, "wordpress");
+
+  const response = await fetch(url, {
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    log(`WP API Error ${response.status}: ${errorText.substring(0, 200)}`, "wordpress");
+    throw new Error(`WordPress API error: ${response.status}`);
+  }
+
+  return response.json();
+}
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get("/api/products", async (req, res) => {
+    try {
+      const params: Record<string, string> = {
+        per_page: (req.query.per_page as string) || "12",
+        page: (req.query.page as string) || "1",
+        status: "publish",
+      };
+
+      if (req.query.orderby) {
+        const orderby = req.query.orderby as string;
+        if (orderby === "price-desc") {
+          params.orderby = "price";
+          params.order = "desc";
+        } else {
+          params.orderby = orderby;
+        }
+      }
+
+      if (req.query.search) {
+        params.search = req.query.search as string;
+      }
+
+      if (req.query.category_slug) {
+        const categories = await wcFetch("products/categories", {
+          slug: req.query.category_slug as string,
+        });
+        if (categories && categories.length > 0) {
+          params.category = categories[0].id.toString();
+        }
+      }
+
+      if (req.query.category) {
+        params.category = req.query.category as string;
+      }
+
+      if (req.query.include) {
+        params.include = req.query.include as string;
+      }
+
+      if (req.query.featured === "true") {
+        params.featured = "true";
+      }
+
+      const products = await wcFetch("products", params);
+      res.json(products);
+    } catch (error: any) {
+      log(`Products error: ${error.message}`, "api");
+      res.status(500).json({ message: "Failed to fetch products", error: error.message });
+    }
+  });
+
+  app.get("/api/products/slug/:slug", async (req, res) => {
+    try {
+      const products = await wcFetch("products", {
+        slug: req.params.slug,
+        status: "publish",
+      });
+
+      if (!products || products.length === 0) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+
+      res.json(products[0]);
+    } catch (error: any) {
+      log(`Product slug error: ${error.message}`, "api");
+      res.status(500).json({ message: "Failed to fetch product", error: error.message });
+    }
+  });
+
+  app.get("/api/products/:id", async (req, res) => {
+    try {
+      const product = await wcFetch(`products/${req.params.id}`);
+      res.json(product);
+    } catch (error: any) {
+      log(`Product error: ${error.message}`, "api");
+      res.status(500).json({ message: "Failed to fetch product", error: error.message });
+    }
+  });
+
+  app.get("/api/categories", async (req, res) => {
+    try {
+      const params: Record<string, string> = {
+        per_page: (req.query.per_page as string) || "100",
+        hide_empty: "true",
+      };
+
+      if (req.query.parent) {
+        params.parent = req.query.parent as string;
+      }
+
+      const categories = await wcFetch("products/categories", params);
+      res.json(categories);
+    } catch (error: any) {
+      log(`Categories error: ${error.message}`, "api");
+      res.status(500).json({ message: "Failed to fetch categories", error: error.message });
+    }
+  });
+
+  app.get("/api/search", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query) {
+        return res.json([]);
+      }
+
+      const products = await wcFetch("products", {
+        search: query,
+        per_page: "20",
+        status: "publish",
+      });
+      res.json(products);
+    } catch (error: any) {
+      log(`Search error: ${error.message}`, "api");
+      res.status(500).json({ message: "Search failed", error: error.message });
+    }
+  });
+
+  app.get("/api/health", (_req, res) => {
+    res.json({
+      status: "ok",
+      wordpress_url: WP_URL,
+      wc_configured: !!(WC_KEY && WC_SECRET),
+    });
+  });
 
   return httpServer;
 }
