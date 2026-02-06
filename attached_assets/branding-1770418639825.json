@@ -1,0 +1,136 @@
+{
+  "colorScheme": "light",
+  "fonts": [
+    {
+      "family": "Rubik",
+      "role": "body"
+    }
+  ],
+  "colors": {
+    "primary": "#22884E",
+    "accent": "#30973A",
+    "background": "#FFFFFF",
+    "textPrimary": "#1572DD",
+    "link": "#1572DD"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "Rubik",
+      "heading": "Rubik"
+    },
+    "fontStacks": {
+      "heading": [
+        "Rubik",
+        "sans-serif"
+      ],
+      "body": [
+        "Rubik",
+        "sans-serif"
+      ],
+      "paragraph": [
+        "system-ui",
+        "-apple-system",
+        "Segoe UI",
+        "Roboto",
+        "Arial",
+        "sans-serif"
+      ]
+    },
+    "fontSizes": {
+      "h1": "39.52px",
+      "h2": "13px",
+      "body": "13px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "8px"
+  },
+  "components": {
+    "input": {
+      "background": "#C7C7C7",
+      "textColor": "#FFFFFF",
+      "borderColor": "#FFFFFF",
+      "borderRadius": "12px",
+      "borderRadiusCorners": {
+        "topLeft": "12px",
+        "topRight": "12px",
+        "bottomRight": "12px",
+        "bottomLeft": "12px"
+      },
+      "shadow": "none"
+    },
+    "buttonPrimary": {
+      "background": "#30973A",
+      "textColor": "#FFFFFF",
+      "borderColor": "#EBEBEB",
+      "borderRadius": "12px",
+      "borderRadiusCorners": {
+        "topLeft": "12px",
+        "topRight": "12px",
+        "bottomRight": "12px",
+        "bottomLeft": "12px"
+      },
+      "shadow": "none"
+    },
+    "buttonSecondary": {
+      "background": "transparent",
+      "textColor": "#FFFFFF",
+      "borderColor": "#8B7860",
+      "borderRadius": "11px",
+      "borderRadiusCorners": {
+        "topLeft": "11px",
+        "topRight": "11px",
+        "bottomRight": "11px",
+        "bottomLeft": "11px"
+      },
+      "shadow": "none"
+    }
+  },
+  "images": {
+    "logo": null,
+    "favicon": null,
+    "ogImage": "File saved at: attached_assets/ogImage.jpg"
+  },
+  "__framework_hints": [
+    "Elementor 3.34.2; features: e_font_icon_svg, additional_custom_breakpoints; settings: css_print_method-external, google_font-enabled, font_display-swap"
+  ],
+  "__llm_button_reasoning": {
+    "primary": {
+      "index": 1,
+      "text": "Shop Winter Products",
+      "reasoning": "Button #0 'Shop Winter Products' is the primary CTA due to its vibrant green color (#30973A), which is a brand color, and its action-oriented text encouraging users to shop."
+    },
+    "secondary": {
+      "index": 6,
+      "text": "Call (203) 877-5070",
+      "reasoning": "Button #6 'Call (203) 877-5070' is selected as secondary because it has a transparent background, providing a clear contrast to the primary button's vibrant color, and serves a supportive action."
+    },
+    "confidence": 0.95
+  },
+  "personality": {
+    "tone": "professional",
+    "energy": "medium",
+    "targetAudience": "homeowners and businesses in Connecticut"
+  },
+  "designSystem": {
+    "framework": "custom",
+    "componentLibrary": ""
+  },
+  "confidence": {
+    "buttons": 0.95,
+    "colors": 0.9,
+    "overall": 0.925
+  },
+  "__llm_metadata": {
+    "logoSelection": {
+      "llmCalled": false,
+      "llmSucceeded": false,
+      "finalSource": "none"
+    },
+    "buttonClassification": {
+      "llmCalled": true,
+      "llmSucceeded": true
+    }
+  }
+}
