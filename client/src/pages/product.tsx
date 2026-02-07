@@ -57,7 +57,7 @@ export default function ProductPage() {
   });
 
   const { data: relatedProducts } = useQuery<WooProduct[]>({
-    queryKey: [`/api/products?include=${product?.related_ids?.slice(0, 4).join(",") || ""}`],
+    queryKey: [`/api/products?include=${product?.related_ids?.slice(0, 3).join(",") || ""}&per_page=3`],
     enabled: !!product?.related_ids?.length,
   });
 
