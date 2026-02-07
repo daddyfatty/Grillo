@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import ProductCard from "@/components/product-card";
 import ProductGridSkeleton from "@/components/product-grid-skeleton";
 import type { WooProduct } from "@shared/schema";
-import heroSpring from "@/assets/images/hero-spring.png";
+import heroLawn from "@/assets/images/hero-lawn.png";
 
 const categories = [
   { name: "Soils & Compost", slug: "soils-compost", icon: Leaf, description: "Screened topsoil, compost, garden mixes, and lawn-focused blends." },
@@ -34,14 +34,20 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col">
-      <section className="relative bg-gradient-to-br from-[#1a3a2a] to-[#0d1f15] text-white overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImEiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCI+PHBhdGggZD0iTTAgMGg2MHY2MEgweiIgZmlsbD0ibm9uZSIvPjxjaXJjbGUgY3g9IjMwIiBjeT0iMzAiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjYSkiLz48L3N2Zz4=')] opacity-40" />
-        <div className="max-w-7xl mx-auto px-4 py-16 md:py-24 relative z-10">
+      <section className="relative text-white overflow-hidden">
+        <img
+          src={heroLawn}
+          alt="Beautiful spring lawn"
+          className="absolute inset-0 w-full h-full object-cover"
+          data-testid="img-hero-lawn"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent" />
+        <div className="max-w-7xl mx-auto px-4 py-20 md:py-32 relative z-10">
           <div className="max-w-2xl">
-            <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-4" data-testid="text-hero-title">
+            <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-4 drop-shadow-lg" data-testid="text-hero-title">
               Bulk Topsoil, Mulch, Compost & Aggregates in Connecticut
             </h1>
-            <p className="text-lg md:text-xl text-white/80 mb-8 leading-relaxed" data-testid="text-hero-subtitle">
+            <p className="text-lg md:text-xl text-white/90 mb-8 leading-relaxed drop-shadow" data-testid="text-hero-subtitle">
               Family-run yard in Milford serving homeowners, contractors, municipalities, and trade customers since 1993.
             </p>
             <div className="flex flex-wrap gap-3">
@@ -51,22 +57,13 @@ export default function HomePage() {
                 </Button>
               </Link>
               <a href="tel:2038775070">
-                <Button size="lg" variant="outline" className="gap-2 bg-white/5 backdrop-blur border-white/20 text-white" data-testid="button-call-hero">
+                <Button size="lg" variant="outline" className="gap-2 bg-white/10 backdrop-blur border-white/30 text-white" data-testid="button-call-hero">
                   <Phone className="w-4 h-4" /> Call (203) 877-5070
                 </Button>
               </a>
             </div>
           </div>
         </div>
-      </section>
-
-      <section className="w-full">
-        <img
-          src={heroSpring}
-          alt="Beautiful spring landscape with lush greenery and landscape supplies"
-          className="w-full h-auto block"
-          data-testid="img-hero-spring"
-        />
       </section>
 
       <section className="max-w-7xl mx-auto px-4 py-6 w-full">
