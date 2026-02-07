@@ -110,7 +110,16 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full">
       <div className="bg-[#23211F] text-white">
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 py-2 gap-4">
-          <Link href="/" data-testid="link-home-logo">
+          <Link
+            href="/"
+            data-testid="link-home-logo"
+            onClick={(e) => {
+              if (window.location.pathname === "/") {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            }}
+          >
             <img
               src={logoImage}
               alt="Grillo Services"
