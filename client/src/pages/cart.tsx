@@ -84,7 +84,6 @@ export default function CartPage() {
       await delay(500);
       try { popup.close(); } catch (_e) {}
 
-      clearCart();
       window.location.href = checkoutUrl;
     } catch (error: any) {
       try { popup.close(); } catch (_e) {}
@@ -249,12 +248,6 @@ export default function CartPage() {
                 </>
               )}
             </Button>
-
-            {checkingOut && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 text-center mt-2" data-testid="text-checkout-popup-notice">
-                A small window will open briefly to set up your cart. Please don't close it.
-              </p>
-            )}
 
             <p className="text-xs text-muted-foreground text-center mt-3" data-testid="text-checkout-note">
               You'll complete shipping, scheduling, and payment on our secure checkout page.
