@@ -12,14 +12,40 @@ function formatPrice(num: number) {
   return `$${num.toFixed(2)}`;
 }
 
+function delay(ms: number) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
 export default function CartPage() {
   const { items, removeItem, updateQuantity, clearCart, getSubtotal } = useCart();
   const subtotal = getSubtotal();
   const [checkingOut, setCheckingOut] = useState(false);
+  const [checkoutStatus, setCheckoutStatus] = useState("");
   const { toast } = useToast();
 
   async function handleCheckout() {
     setCheckingOut(true);
+    setCheckoutStatus("Preparing checkout...");
+
+    const popup = window.open("about:blank", "grillo_cart", "width=150,height=150,left=0,top=0");
+
+    if (!popup || popup.closed) {
+      toast({
+        title: "Pop-up blocked",
+        description: "Please allow pop-ups for this site to complete checkout, then try again.",
+        variant: "destructive",
+      });
+      setCheckingOut(false);
+      setCheckoutStatus("");
+      return;
+    }
+
+    try {
+      popup.document.write(
+        "<html><body style='font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f5f5f5'><p style='color:#666;font-size:12px'>Setting up cart...</p></body></html>"
+      );
+    } catch (_e) {}
+
     try {
       const orderItems = items.map((item) => ({
         product_id: item.product.id,
@@ -34,24 +60,41 @@ export default function CartPage() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to create order");
+        throw new Error("Failed to prepare checkout");
       }
 
       const data = await response.json();
+      const allItems = data.all_items;
+      const checkoutUrl = data.checkout_url;
 
-      sessionStorage.setItem("checkout_items", JSON.stringify(data.all_items));
-      sessionStorage.setItem("checkout_wp_url", data.wp_url);
-      sessionStorage.setItem("checkout_url", data.checkout_url);
+      for (let i = 0; i < allItems.length; i++) {
+        if (popup.closed) {
+          throw new Error("Checkout window was closed. Your cart is still intact — please try again.");
+        }
+        setCheckoutStatus(`Adding item ${i + 1} of ${allItems.length} to cart...`);
+        popup.location = allItems[i].add_url;
+        await delay(i === 0 ? 3000 : 2000);
+      }
+
+      if (popup.closed) {
+        throw new Error("Checkout window was closed. Your cart is still intact — please try again.");
+      }
+
+      setCheckoutStatus("Redirecting to checkout...");
+      await delay(500);
+      try { popup.close(); } catch (_e) {}
+
       clearCart();
-      window.location.href = "/checkout-bridge";
-    } catch (error) {
+      window.location.href = checkoutUrl;
+    } catch (error: any) {
+      try { popup.close(); } catch (_e) {}
       toast({
         title: "Checkout Error",
-        description: "Something went wrong. Please try again or call us at (203) 877-5070.",
+        description: error?.message || "Something went wrong. Please try again or call us at (203) 877-5070.",
         variant: "destructive",
       });
-    } finally {
       setCheckingOut(false);
+      setCheckoutStatus("");
     }
   }
 
@@ -198,7 +241,7 @@ export default function CartPage() {
             >
               {checkingOut ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Preparing Checkout...
+                  <Loader2 className="w-4 h-4 animate-spin" /> {checkoutStatus || "Preparing Checkout..."}
                 </>
               ) : (
                 <>
@@ -206,6 +249,12 @@ export default function CartPage() {
                 </>
               )}
             </Button>
+
+            {checkingOut && (
+              <p className="text-xs text-amber-600 dark:text-amber-400 text-center mt-2" data-testid="text-checkout-popup-notice">
+                A small window will open briefly to set up your cart. Please don't close it.
+              </p>
+            )}
 
             <p className="text-xs text-muted-foreground text-center mt-3" data-testid="text-checkout-note">
               You'll complete shipping, scheduling, and payment on our secure checkout page.
