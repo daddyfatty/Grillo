@@ -137,6 +137,8 @@ export default function CategoryPage() {
           </p>
         </Card>
       )}
+
+      {isDumpsters && <DumpsterRentalFooter />}
     </div>
   );
 }
@@ -169,8 +171,8 @@ const orderSteps = [
 
 function DumpsterRentalHeader() {
   return (
-    <div className="mb-8" data-testid="section-dumpster-info">
-      <div className="mb-6">
+    <div className="mb-6" data-testid="section-dumpster-info">
+      <div className="mb-4">
         <div className="flex items-center gap-2 mb-2">
           <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />
           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Roll-Off Dumpster Rental in Connecticut</span>
@@ -185,15 +187,21 @@ function DumpsterRentalHeader() {
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-6">
+      <div className="flex flex-wrap gap-2">
         {["Project-specific dumpsters", "12\u201340 yard options", "Tri-axle delivery", "Clear rental terms"].map((tag) => (
           <span key={tag} className="inline-flex items-center text-xs px-3 py-1.5 rounded-full border bg-accent/30 text-foreground font-medium">
             {tag}
           </span>
         ))}
       </div>
+    </div>
+  );
+}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+function DumpsterRentalFooter() {
+  return (
+    <div className="mt-10" data-testid="section-dumpster-details">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="p-5 md:p-6">
           <h2 className="text-lg font-bold uppercase tracking-wide mb-1" data-testid="text-dumpster-types-heading">Choose the Right Dumpster Type</h2>
           <p className="text-sm text-muted-foreground mb-4">
@@ -276,9 +284,6 @@ function DumpsterRentalHeader() {
           </div>
         </Card>
       </div>
-
-      <h2 className="text-xl font-bold mb-1" data-testid="text-select-dumpster">Select Your Dumpster</h2>
-      <p className="text-sm text-muted-foreground mb-4">Click a dumpster type, then choose your size. Delivery available across Connecticut.</p>
     </div>
   );
 }
