@@ -46,11 +46,11 @@ function HoverDropdown({ label, items, testId }: { label: string; items: typeof 
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
     >
-      <Button variant="ghost" className="text-sm font-medium gap-1" data-testid={testId}>
-        {label} <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+      <Button variant="ghost" className="text-base font-medium gap-1 px-4 py-2" data-testid={testId}>
+        {label} <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </Button>
       <div
-        className={`absolute top-full left-0 z-50 min-w-[220px] bg-background border rounded-md shadow-lg overflow-hidden transition-all duration-200 origin-top ${
+        className={`absolute top-full left-0 z-50 min-w-[250px] bg-background border rounded-md shadow-lg overflow-hidden transition-all duration-200 origin-top ${
           open ? "opacity-100 scale-y-100 translate-y-0" : "opacity-0 scale-y-95 -translate-y-1 pointer-events-none"
         }`}
       >
@@ -59,11 +59,11 @@ function HoverDropdown({ label, items, testId }: { label: string; items: typeof 
             <Link
               key={item.href}
               href={item.href}
-              className="group flex items-center gap-2.5 px-3 py-2 text-sm text-foreground/80 hover:bg-accent/50 transition-colors"
+              className="group flex items-center gap-3 px-4 py-2.5 text-[15px] text-foreground/80 hover:bg-accent/50 transition-colors"
               data-testid={`nav-item-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
               onClick={() => setOpen(false)}
             >
-              <item.icon className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+              <item.icon className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
               <span className="group-hover:text-foreground transition-colors">{item.label}</span>
             </Link>
           ))}
@@ -149,7 +149,7 @@ export default function Header() {
             <HoverDropdown label="Order Online" items={orderOnlineItems} testId="nav-order-online" />
 
             <Link href="/category/dumpsters">
-              <Button variant="ghost" className="text-sm font-medium" data-testid="nav-dumpster">
+              <Button variant="ghost" className="text-base font-medium px-4 py-2" data-testid="nav-dumpster">
                 Dumpster Rental
               </Button>
             </Link>
@@ -157,13 +157,13 @@ export default function Header() {
             <HoverDropdown label="Products" items={productItems} testId="nav-products" />
 
             <Link href="/prices">
-              <Button variant="ghost" className="text-sm font-medium" data-testid="nav-prices">
+              <Button variant="ghost" className="text-base font-medium px-4 py-2" data-testid="nav-prices">
                 Prices
               </Button>
             </Link>
 
             <Link href="/contact">
-              <Button variant="ghost" className="text-sm font-medium" data-testid="nav-contact">
+              <Button variant="ghost" className="text-base font-medium px-4 py-2" data-testid="nav-contact">
                 Contact Us
               </Button>
             </Link>
