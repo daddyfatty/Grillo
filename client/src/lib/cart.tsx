@@ -18,7 +18,12 @@ const CART_STORAGE_KEY = "grillo-cart";
 function loadCart(): CartItem[] {
   try {
     const stored = localStorage.getItem(CART_STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      return Array.isArray(parsed)
+        ? parsed.filter((item: any) => item && item.product && item.product.id)
+        : [];
+    }
   } catch {}
   return [];
 }

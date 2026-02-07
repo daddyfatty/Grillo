@@ -22,7 +22,12 @@ export default function CartPage() {
     setCheckingOut(true);
 
     try {
-      const orderItems = items.map((item) => ({
+      const validItems = items.filter((item) => item && item.product && item.product.id);
+      if (validItems.length === 0) {
+        throw new Error("No valid items in cart. Please add products and try again.");
+      }
+
+      const orderItems = validItems.map((item) => ({
         product_id: item.product.id,
         quantity: item.quantity,
         variation_id: item.variation_id,
@@ -82,7 +87,7 @@ export default function CartPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-3">
-          {items.map((item) => {
+          {items.filter((item) => item?.product?.id).map((item) => {
             const image = item.product.images?.[0];
             const price = parseFloat(item.product.price || "0");
             const lineTotal = price * item.quantity;
