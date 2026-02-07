@@ -1,20 +1,20 @@
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Truck, TreePine, Mountain, Snowflake, Shovel, Leaf, Phone } from "lucide-react";
+import { ArrowRight, Truck, TreePine, Mountain, Shovel, Leaf, Sprout, Phone, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import ProductCard from "@/components/product-card";
 import ProductGridSkeleton from "@/components/product-grid-skeleton";
 import type { WooProduct } from "@shared/schema";
 import { decodeHtml } from "@/lib/utils-html";
-import heroLawn from "@/assets/images/hero-lawn.png";
+import heroSpring from "@/assets/images/hero-spring.png";
 
 const categories = [
   { name: "Soils & Compost", slug: "soils-compost", icon: Leaf, description: "Screened topsoil, compost, garden mixes, and lawn-focused blends." },
   { name: "Mulch", slug: "mulch", icon: TreePine, description: "Mulch products from recycled logs and woodchips." },
+  { name: "Grass Seed & Hay", slug: "hay", icon: Sprout, description: "Quality grass seed mixes, landscape fabric, and hay for lawns and fields." },
   { name: "Sand & Aggregates", slug: "sands-aggregates", icon: Mountain, description: "Sand, gravel, and base materials for hardscape prep." },
   { name: "Decorative Stone", slug: "decorative-stone", icon: Shovel, description: "Stone and gravels for walkways and landscape design." },
-  { name: "Winter Products", slug: "winter-products", icon: Snowflake, description: "Salt, ice melt, and sand/salt for storm readiness." },
 ];
 
 const stats = [
@@ -24,37 +24,39 @@ const stats = [
   { label: "Full Fleet", sub: "Tri-axles + walking floors" },
 ];
 
+const springProductIds = [3720, 3868, 7266, 3744, 3745, 3862];
+
 export default function HomePage() {
   const { data: featuredProducts, isLoading: productsLoading } = useQuery<WooProduct[]>({
-    queryKey: ["/api/products?featured=true&per_page=8"],
+    queryKey: ["/api/products?featured=true&per_page=6"],
   });
 
-  const { data: winterProducts, isLoading: winterLoading } = useQuery<WooProduct[]>({
-    queryKey: ["/api/products?category_slug=winter-products&per_page=4"],
+  const { data: springProducts, isLoading: springLoading } = useQuery<WooProduct[]>({
+    queryKey: [`/api/products?include=${springProductIds.join(",")}&per_page=${springProductIds.length}`],
   });
 
   return (
     <div className="flex flex-col">
       <section className="relative text-white overflow-hidden">
         <img
-          src={heroLawn}
-          alt="Beautiful spring lawn"
+          src={heroSpring}
+          alt="Spring landscape with fresh mulch and green lawn"
           className="absolute inset-0 w-full h-full object-cover"
-          data-testid="img-hero-lawn"
+          data-testid="img-hero-spring"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent" />
         <div className="max-w-7xl mx-auto px-4 py-20 md:py-32 relative z-10">
           <div className="max-w-2xl">
             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-4 drop-shadow-lg" data-testid="text-hero-title">
-              Bulk Topsoil, Mulch, Compost & Aggregates in Connecticut
+              Spring Is Here — Topsoil, Mulch & Compost Ready to Go
             </h1>
             <p className="text-lg md:text-xl text-white/90 mb-8 leading-relaxed drop-shadow" data-testid="text-hero-subtitle">
-              Family-run yard in Milford serving homeowners, contractors, municipalities, and trade customers since 1993.
+              Get your yard and garden ready for the growing season. Bulk landscape supplies from our family-run yard in Milford, CT — delivering across Connecticut since 1993.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/shop">
                 <Button size="lg" className="gap-2" data-testid="button-shop-online">
-                  Shop Online <ArrowRight className="w-4 h-4" />
+                  Shop Spring Supplies <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
               <a href="tel:2038775070">
@@ -78,39 +80,44 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-gradient-to-b from-blue-50/50 to-background dark:from-blue-950/20 dark:to-background">
+      <section className="bg-gradient-to-b from-green-50/50 to-background dark:from-green-950/20 dark:to-background">
         <div className="max-w-7xl mx-auto px-4 py-10">
           <div className="flex items-center gap-3 mb-2 flex-wrap">
-            <Snowflake className="w-6 h-6 text-blue-500" />
-            <h2 className="text-2xl font-bold" data-testid="text-winter-heading">Winter Products in Stock</h2>
+            <Sun className="w-6 h-6 text-green-600" />
+            <h2 className="text-2xl font-bold" data-testid="text-spring-heading">Spring Essentials</h2>
           </div>
-          <p className="text-muted-foreground mb-6" data-testid="text-winter-description">
-            Get storm-ready with <strong>bulk salt</strong>, <strong>bagged salt</strong>, <strong>Magic Melt</strong>, and <strong>sand/salt</strong>.
-            Order online in minutes — delivery available across Connecticut.
+          <p className="text-muted-foreground mb-6" data-testid="text-spring-description">
+            Everything you need for spring planting and lawn care — <strong>screened topsoil</strong>, <strong>organic compost</strong>,
+            <strong> garden mix</strong>, and <strong>mulch</strong> to refresh your beds and landscape.
           </p>
 
-          {winterLoading ? (
-            <ProductGridSkeleton count={4} />
-          ) : winterProducts && winterProducts.length > 0 ? (
+          {springLoading ? (
+            <ProductGridSkeleton count={6} />
+          ) : springProducts && springProducts.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {winterProducts.map((product) => (
+              {springProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
           ) : (
             <Card className="p-8 text-center">
-              <Snowflake className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-              <p className="text-muted-foreground" data-testid="text-winter-empty">Winter products will appear here once connected to your WooCommerce store.</p>
+              <Sprout className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+              <p className="text-muted-foreground" data-testid="text-spring-empty">Spring products loading...</p>
               <Link href="/shop">
                 <Button variant="outline" className="mt-4" data-testid="button-browse-shop">Browse All Products</Button>
               </Link>
             </Card>
           )}
 
-          <div className="mt-6 text-center">
-            <Link href="/category/winter-products">
-              <Button variant="outline" className="gap-2" data-testid="button-shop-winter">
-                Shop Winter Products <ArrowRight className="w-4 h-4" />
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/category/soils-compost">
+              <Button variant="outline" className="gap-2" data-testid="button-shop-soils">
+                <Leaf className="w-4 h-4" /> Shop Soils & Compost
+              </Button>
+            </Link>
+            <Link href="/category/mulch">
+              <Button variant="outline" className="gap-2" data-testid="button-shop-mulch">
+                <TreePine className="w-4 h-4" /> Shop Mulch
               </Button>
             </Link>
           </div>
@@ -151,7 +158,7 @@ export default function HomePage() {
         <p className="text-muted-foreground mb-6" data-testid="text-featured-description">Popular items from our yard in Milford, CT.</p>
 
         {productsLoading ? (
-          <ProductGridSkeleton count={8} />
+          <ProductGridSkeleton count={6} />
         ) : featuredProducts && featuredProducts.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {featuredProducts.map((product) => (
