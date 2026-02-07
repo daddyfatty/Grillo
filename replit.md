@@ -41,17 +41,13 @@ A modern React-based headless frontend for Grillo Services (grilloservices.com),
 
 ## Checkout Flow
 - When user clicks "Proceed to Checkout", the frontend calls POST /api/create-order with cart items
-- Backend returns add-to-cart URLs for each item and the normal checkout URL
-- Frontend opens a small popup window (first-party context for grilloservices.com) that:
-  1. Navigates through each add-to-cart URL to populate the WP cart
-  2. Sets WP session cookies properly (popups are first-party unlike iframes)
-  3. After all items are added, popup closes and main window redirects to checkout
-- This preserves the full checkout experience: shipping options, delivery scheduling, payment methods
-- Cart is cleared from the React app only after all items are added (before redirect)
-- Note: WooCommerce Store API is available with CORS for potential future direct cart management
+- **Single-item carts**: Server returns a direct checkout URL (`grilloservices.com/checkout/?add-to-cart=ID&quantity=Q`). Main window redirects directly — user lands on the full WP/Elementor checkout with their item already in the cart. Full shipping, scheduling, and payment experience preserved.
+- **Multi-item carts**: Server creates a real WooCommerce order via REST API (status: pending) and returns the `payment_url`. Main window redirects to the order-pay page where user completes payment. Delivery scheduling handled via follow-up.
+- No popups, no new windows/tabs — works reliably on mobile and avoids popup blockers
+- Cart items persist in localStorage (not cleared on checkout redirect)
 
 ## Recent Changes
-- 2026-02-07: Checkout flow rewritten - popup-based cart transfer replaces broken iframe bridge
+- 2026-02-07: Checkout flow rewritten - popup-free direct redirect (single-item → WP checkout, multi-item → order-pay)
 - 2026-02-07: Homepage updated to Father's Day theme with curated backyard project products
 - 2026-02-07: Product images changed to scale-to-fit (no cropping), natural aspect ratio
 - 2026-02-07: Product grids changed to 3-column layout
