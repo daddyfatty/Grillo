@@ -84,7 +84,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-gradient-to-b from-emerald-100/70 to-emerald-50/30 dark:from-emerald-950/30 dark:to-background">
+      <section className="bg-gradient-to-b from-stone-200/50 to-stone-100/30 dark:from-stone-800/20 dark:to-background">
         <div className="max-w-7xl mx-auto px-4 py-10">
           <div className="flex items-center gap-3 mb-2 flex-wrap">
             <Sun className="w-6 h-6 text-emerald-600" />
