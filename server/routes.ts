@@ -264,26 +264,20 @@ export async function registerRoutes(
       }
 
       log("Falling back to add-to-cart URL approach", "woocommerce");
-      const queryParts = items.map(
-        (item: { product_id: number; quantity: number }) =>
-          `add-to-cart[]=${item.product_id}&quantity[]=${item.quantity}`
-      );
-      const firstItem = items[0];
-      let cartUrl: string;
-      if (items.length === 1) {
-        cartUrl = `${WP_URL}/checkout/?add-to-cart=${firstItem.product_id}&quantity=${firstItem.quantity}`;
-      } else {
-        cartUrl = `${WP_URL}/?add-to-cart=${firstItem.product_id}&quantity=${firstItem.quantity}`;
-      }
+      const addToCartItems = items.map((item: { product_id: number; quantity: number; variation_id?: number }) => ({
+        product_id: item.product_id,
+        quantity: item.quantity,
+        variation_id: item.variation_id,
+        add_url: item.variation_id
+          ? `${WP_URL}/?add-to-cart=${item.product_id}&quantity=${item.quantity}&variation_id=${item.variation_id}`
+          : `${WP_URL}/?add-to-cart=${item.product_id}&quantity=${item.quantity}`,
+      }));
 
       res.json({
-        checkout_url: cartUrl,
+        checkout_url: `${WP_URL}/checkout/`,
         fallback: true,
-        all_items: items.map((item: { product_id: number; quantity: number }) => ({
-          add_url: `${WP_URL}/?add-to-cart=${item.product_id}&quantity=${item.quantity}`,
-          product_id: item.product_id,
-          quantity: item.quantity,
-        })),
+        wp_url: WP_URL,
+        all_items: addToCartItems,
       });
     } catch (error: any) {
       log(`Create order error: ${error.message}`, "api");

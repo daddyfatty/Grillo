@@ -12,6 +12,7 @@ import CategoryPage from "@/pages/category";
 import ProductPage from "@/pages/product";
 import CartPage from "@/pages/cart";
 import SearchPage from "@/pages/search";
+import CheckoutBridge from "@/pages/checkout-bridge";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -33,13 +34,18 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <CartProvider>
-          <div className="flex flex-col min-h-screen">
-            <Header />
-            <main className="flex-1">
-              <Router />
-            </main>
-            <Footer />
-          </div>
+          <Switch>
+            <Route path="/checkout-bridge" component={CheckoutBridge} />
+            <Route>
+              <div className="flex flex-col min-h-screen">
+                <Header />
+                <main className="flex-1">
+                  <Router />
+                </main>
+                <Footer />
+              </div>
+            </Route>
+          </Switch>
           <Toaster />
         </CartProvider>
       </TooltipProvider>
