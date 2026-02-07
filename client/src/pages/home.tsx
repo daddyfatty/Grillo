@@ -1,13 +1,13 @@
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Truck, TreePine, Mountain, Shovel, Leaf, Sprout, Phone, Hammer } from "lucide-react";
+import { ArrowRight, Truck, TreePine, Mountain, Shovel, Leaf, Sprout, Phone, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import ProductCard from "@/components/product-card";
 import ProductGridSkeleton from "@/components/product-grid-skeleton";
 import type { WooProduct } from "@shared/schema";
 import { decodeHtml } from "@/lib/utils-html";
-import heroFathersDay from "@/assets/images/hero-fathers-day.png";
+import heroEarlySpring from "@/assets/images/hero-early-spring.png";
 
 const categories = [
   { name: "Soils & Compost", slug: "soils-compost", icon: Leaf, description: "Screened topsoil, compost, garden mixes, and lawn-focused blends." },
@@ -24,42 +24,42 @@ const stats = [
   { label: "Full Fleet", sub: "Tri-axles + walking floors" },
 ];
 
-const fathersDayProductIds = [3720, 7266, 4185, 3745, 3877, 3831];
+const springProductIds = [3720, 7266, 3732, 3745, 3744, 3862];
 
 export default function HomePage() {
   const { data: featuredProducts, isLoading: productsLoading } = useQuery<WooProduct[]>({
     queryKey: ["/api/products?featured=true&per_page=6"],
   });
 
-  const { data: fathersDayProducts, isLoading: fathersDayLoading } = useQuery<WooProduct[]>({
-    queryKey: [`/api/products?include=${fathersDayProductIds.join(",")}&per_page=${fathersDayProductIds.length}`],
+  const { data: springProducts, isLoading: springLoading } = useQuery<WooProduct[]>({
+    queryKey: [`/api/products?include=${springProductIds.join(",")}&per_page=${springProductIds.length}`],
   });
 
   return (
     <div className="flex flex-col">
       <section className="relative text-white overflow-hidden">
         <img
-          src={heroFathersDay}
-          alt="Backyard landscape with stone patio and lush lawn"
+          src={heroEarlySpring}
+          alt="Fresh mulch and topsoil being spread in a spring yard"
           className="absolute inset-0 w-full h-full object-cover"
-          data-testid="img-hero-fathers-day"
+          data-testid="img-hero-spring"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent" />
         <div className="max-w-7xl mx-auto px-4 py-20 md:py-32 relative z-10">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-widest text-amber-300 mb-2 drop-shadow" data-testid="text-hero-eyebrow">
-              Father's Day Special
+            <p className="text-sm font-semibold uppercase tracking-widest text-emerald-300 mb-2 drop-shadow" data-testid="text-hero-eyebrow">
+              Spring Is Here
             </p>
             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-4 drop-shadow-lg" data-testid="text-hero-title">
-              Give Dad the Backyard He Deserves
+              Get Your Yard Ready While the Weather's Warm
             </h1>
             <p className="text-lg md:text-xl text-white/90 mb-8 leading-relaxed drop-shadow" data-testid="text-hero-subtitle">
-              Topsoil for the lawn, stone for the patio, mulch for the beds — everything Dad needs to build his outdoor space this summer. Bulk supplies from our family yard in Milford, CT.
+              Fresh topsoil for new lawns, mulch for the beds, compost for the garden — everything you need to get a head start on spring. Bulk supplies from our family yard in Milford, CT.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/shop">
                 <Button size="lg" className="gap-2" data-testid="button-shop-online">
-                  Shop Dad's Picks <ArrowRight className="w-4 h-4" />
+                  Shop Spring Essentials <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
               <a href="tel:2038775070">
@@ -83,29 +83,29 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-gradient-to-b from-amber-50/60 to-background dark:from-amber-950/20 dark:to-background">
+      <section className="bg-gradient-to-b from-emerald-50/60 to-background dark:from-emerald-950/20 dark:to-background">
         <div className="max-w-7xl mx-auto px-4 py-10">
           <div className="flex items-center gap-3 mb-2 flex-wrap">
-            <Hammer className="w-6 h-6 text-amber-600" />
-            <h2 className="text-2xl font-bold" data-testid="text-fathers-day-heading">Dad's Project Picks</h2>
+            <Sun className="w-6 h-6 text-emerald-600" />
+            <h2 className="text-2xl font-bold" data-testid="text-spring-heading">Spring Yard Essentials</h2>
           </div>
-          <p className="text-muted-foreground mb-6" data-testid="text-fathers-day-description">
-            Handpicked supplies for the projects Dad actually wants this Father's Day — <strong>topsoil</strong> for the lawn,
-            <strong> crushed stone</strong> for the walkway, <strong>peastone</strong> for the patio, and <strong>mulch</strong> to finish the beds.
+          <p className="text-muted-foreground mb-6" data-testid="text-spring-description">
+            The ground is thawing and it's time to get outside. Start with <strong>screened topsoil</strong> for bare patches,
+            <strong> fresh mulch</strong> for planting beds, and <strong>compost</strong> to feed your garden soil.
           </p>
 
-          {fathersDayLoading ? (
+          {springLoading ? (
             <ProductGridSkeleton count={6} />
-          ) : fathersDayProducts && fathersDayProducts.length > 0 ? (
+          ) : springProducts && springProducts.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {fathersDayProducts.map((product) => (
+              {springProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
           ) : (
             <Card className="p-8 text-center">
-              <Hammer className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-              <p className="text-muted-foreground" data-testid="text-fathers-day-empty">Loading Dad's picks...</p>
+              <Sprout className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+              <p className="text-muted-foreground" data-testid="text-spring-empty">Loading spring picks...</p>
               <Link href="/shop">
                 <Button variant="outline" className="mt-4" data-testid="button-browse-shop">Browse All Products</Button>
               </Link>
@@ -113,11 +113,6 @@ export default function HomePage() {
           )}
 
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/category/decorative-stone">
-              <Button variant="outline" className="gap-2" data-testid="button-shop-stone">
-                <Mountain className="w-4 h-4" /> Shop Decorative Stone
-              </Button>
-            </Link>
             <Link href="/category/soils-compost">
               <Button variant="outline" className="gap-2" data-testid="button-shop-soils">
                 <Leaf className="w-4 h-4" /> Shop Soils & Compost
@@ -126,6 +121,11 @@ export default function HomePage() {
             <Link href="/category/mulch">
               <Button variant="outline" className="gap-2" data-testid="button-shop-mulch">
                 <TreePine className="w-4 h-4" /> Shop Mulch
+              </Button>
+            </Link>
+            <Link href="/category/hay">
+              <Button variant="outline" className="gap-2" data-testid="button-shop-seed">
+                <Sprout className="w-4 h-4" /> Shop Grass Seed
               </Button>
             </Link>
           </div>
@@ -186,7 +186,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 py-12 text-center">
           <h2 className="text-2xl font-bold mb-3" data-testid="text-bulk-heading">Built for 1 Yard or 20,000 Yards</h2>
           <p className="text-primary-foreground/80 max-w-2xl mx-auto mb-6" data-testid="text-bulk-description">
-            Whether Dad needs a yard of topsoil for the weekend or you're running a commercial job —
+            Whether you need a yard of topsoil for the weekend or you're running a commercial job —
             we deliver across Connecticut and Westchester County, NY.
           </p>
           <div className="flex flex-wrap justify-center gap-3">

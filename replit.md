@@ -54,7 +54,7 @@ A modern React-based headless frontend for Grillo Services (grilloservices.com),
 
 ## Recent Changes
 - 2026-02-07: Checkout uses WP plugin to clear cart + add items → full Elementor Pro checkout preserved
-- 2026-02-07: Homepage updated to Father's Day theme with curated backyard project products
+- 2026-02-07: Homepage updated to early spring theme with topsoil, mulch, and compost essentials for warm-weather shoppers
 - 2026-02-07: Product images changed to scale-to-fit (no cropping), natural aspect ratio
 - 2026-02-07: Product grids changed to 3-column layout
 - 2026-02-06: Initial build - headless WooCommerce frontend with full e-commerce flow
