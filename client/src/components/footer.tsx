@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 
 export default function Footer() {
   return (
-    <footer className="bg-[#1C2418] text-white/90 w-full">
-      <div className="bg-[#2A3324] border-b border-white/10">
+    <footer className="bg-[#23211F] text-white/90 w-full">
+      <div className="bg-[#312F2D] border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <h2 className="text-lg md:text-xl font-bold text-white" data-testid="text-footer-cta-heading">
@@ -50,12 +50,12 @@ export default function Footer() {
                 Sat (Winter): 7:00am–12:00pm
               </li>
               <li className="pt-3">
-                <div className="bg-[#2A3324] rounded-md px-3 py-2 text-xs text-white/70">
+                <div className="bg-[#312F2D] rounded-md px-3 py-2 text-xs text-white/70">
                   <span className="text-white font-semibold">CT DEEP permitted</span> organic recycling facility.
                 </div>
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {["Brush", "Logs", "Stumps", "Leaves", "Grass"].map((item) => (
-                    <span key={item} className="text-xs px-2 py-0.5 rounded bg-[#2A3324] text-white/70">{item}</span>
+                    <span key={item} className="text-xs px-2 py-0.5 rounded bg-[#312F2D] text-white/70">{item}</span>
                   ))}
                 </div>
               </li>
@@ -121,7 +121,7 @@ export default function Footer() {
                 data-testid="iframe-google-map"
               />
             </div>
-            <div className="bg-[#2A3324] px-6 py-8 flex flex-col justify-center">
+            <div className="bg-[#312F2D] px-6 py-8 flex flex-col justify-center">
               <h3 className="font-semibold text-sm uppercase tracking-wider text-white mb-4" data-testid="text-footer-findus">Find Us</h3>
               <p className="text-sm text-white/80 leading-relaxed">
                 1183 Oronoque Road<br />
@@ -177,7 +177,7 @@ function YardageCalculator() {
     <div className="space-y-3">
       <div>
         <label className="text-xs text-white/50 block mb-1">Shape</label>
-        <div className="bg-[#2A3324] rounded-md px-3 py-2 text-sm text-white/80">Rectangle (L x W)</div>
+        <div className="bg-[#312F2D] rounded-md px-3 py-2 text-sm text-white/80">Rectangle (L x W)</div>
       </div>
       <div className="grid grid-cols-3 gap-2">
         <div>
@@ -186,7 +186,7 @@ function YardageCalculator() {
             type="number"
             value={length}
             onChange={(e) => setLength(e.target.value)}
-            className="w-full bg-[#2A3324] rounded-md px-3 py-2 text-sm text-white border-0 focus:ring-1 focus:ring-primary outline-none"
+            className="w-full bg-[#312F2D] rounded-md px-3 py-2 text-sm text-white border-0 focus:ring-1 focus:ring-primary outline-none"
             data-testid="input-calc-length"
           />
         </div>
@@ -196,7 +196,7 @@ function YardageCalculator() {
             type="number"
             value={width}
             onChange={(e) => setWidth(e.target.value)}
-            className="w-full bg-[#2A3324] rounded-md px-3 py-2 text-sm text-white border-0 focus:ring-1 focus:ring-primary outline-none"
+            className="w-full bg-[#312F2D] rounded-md px-3 py-2 text-sm text-white border-0 focus:ring-1 focus:ring-primary outline-none"
             data-testid="input-calc-width"
           />
         </div>
@@ -206,7 +206,7 @@ function YardageCalculator() {
             type="number"
             value={depth}
             onChange={(e) => setDepth(e.target.value)}
-            className="w-full bg-[#2A3324] rounded-md px-3 py-2 text-sm text-white border-0 focus:ring-1 focus:ring-primary outline-none"
+            className="w-full bg-[#312F2D] rounded-md px-3 py-2 text-sm text-white border-0 focus:ring-1 focus:ring-primary outline-none"
             data-testid="input-calc-depth"
           />
         </div>
@@ -218,7 +218,7 @@ function YardageCalculator() {
             type="number"
             value={waste}
             onChange={(e) => setWaste(e.target.value)}
-            className="w-full bg-[#2A3324] rounded-md px-3 py-2 text-sm text-white border-0 focus:ring-1 focus:ring-primary outline-none"
+            className="w-full bg-[#312F2D] rounded-md px-3 py-2 text-sm text-white border-0 focus:ring-1 focus:ring-primary outline-none"
             data-testid="input-calc-waste"
           />
         </div>
@@ -227,7 +227,7 @@ function YardageCalculator() {
           <select
             value={roundTo}
             onChange={(e) => setRoundTo(e.target.value)}
-            className="w-full bg-[#2A3324] rounded-md px-3 py-2 text-sm text-white border-0 focus:ring-1 focus:ring-primary outline-none"
+            className="w-full bg-[#312F2D] rounded-md px-3 py-2 text-sm text-white border-0 focus:ring-1 focus:ring-primary outline-none"
             data-testid="select-calc-round"
           >
             <option value="0.25">0.25 yd</option>
