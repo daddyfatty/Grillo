@@ -64,10 +64,6 @@ export default function Footer() {
                   ))}
                 </div>
               </div>
-              <div className="flex items-center gap-4 pt-1">
-                <a href="https://www.google.com/maps/dir//1183+Oronoque+Rd,+Milford,+CT+06460" target="_blank" rel="noopener noreferrer" className="text-white/90 text-sm font-medium hover:text-primary transition-colors">Directions</a>
-                <a href="https://www.grilloservices.com/contact/" target="_blank" rel="noopener noreferrer" className="text-white/90 text-sm font-medium hover:text-primary transition-colors">Contact</a>
-              </div>
             </div>
           </div>
 
@@ -229,7 +225,6 @@ function YardageCalculator() {
           <span className="text-white font-semibold tabular-nums" data-testid="text-calc-coverage">{coverage.toFixed(0)} sq ft</span>
         </div>
       </div>
-      <p className="text-xs text-white/40 pt-1">Quick check? Call (203) 877-5070.</p>
     </div>
   );
 }
