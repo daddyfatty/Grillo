@@ -8,7 +8,6 @@ import { useCart } from "@/lib/cart";
 import logoImage from "@/assets/images/grillo-header-logo.png";
 
 const orderOnlineItems = [
-  { label: "All Products", href: "/shop", icon: ShoppingBag },
   { label: "Soils & Compost", href: "/category/soils-compost", icon: Leaf },
   { label: "Mulch", href: "/category/mulch", icon: Trees },
   { label: "Sand & Aggregates", href: "/category/sands-aggregates", icon: Mountain },
@@ -17,6 +16,7 @@ const orderOnlineItems = [
   { label: "Grass Seed & Hay", href: "/category/hay", icon: Wheat },
   { label: "Organic Fertilizer", href: "/category/organic-fertilizer", icon: Sprout },
   { label: "Firewood", href: "/category/fire", icon: Flame },
+  { label: "All Products", href: "/shop", icon: ShoppingBag },
 ];
 
 const productItems = [
