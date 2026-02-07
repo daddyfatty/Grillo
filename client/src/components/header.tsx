@@ -68,7 +68,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full">
-      <div className="bg-[#1a1a1a] text-white">
+      <div className="bg-[#23211F] text-white">
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 py-2 gap-4">
           <Link href="/" data-testid="link-home-logo">
             <img
