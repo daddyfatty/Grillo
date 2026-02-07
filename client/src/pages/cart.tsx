@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Minus, Plus, Trash2, ShoppingCart, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,19 +18,34 @@ export default function CartPage() {
   const [checkingOut, setCheckingOut] = useState(false);
   const { toast } = useToast();
 
+  useEffect(() => {
+    const handler = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setCheckingOut(false);
+      }
+    };
+    window.addEventListener("pageshow", handler);
+    return () => window.removeEventListener("pageshow", handler);
+  }, []);
+
   async function handleCheckout() {
+    if (checkingOut) return;
     setCheckingOut(true);
 
     try {
-      const validItems = items.filter((item) => item && item.product && item.product.id);
+      const cartItems = items || [];
+      const validItems = cartItems.filter(
+        (item: any) => item && item.product && typeof item.product.id === "number"
+      );
+
       if (validItems.length === 0) {
         throw new Error("No valid items in cart. Please add products and try again.");
       }
 
       const orderItems = validItems.map((item) => ({
         product_id: item.product.id,
-        quantity: item.quantity,
-        variation_id: item.variation_id,
+        quantity: item.quantity || 1,
+        ...(item.variation_id ? { variation_id: item.variation_id } : {}),
       }));
 
       const response = await fetch("/api/create-order", {
@@ -39,11 +54,22 @@ export default function CartPage() {
         body: JSON.stringify({ items: orderItems }),
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to prepare checkout");
+      const text = await response.text();
+      let data: any;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error("Server returned an invalid response. Please try again.");
       }
 
-      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data?.message || "Failed to prepare checkout");
+      }
+
+      if (!data.checkout_url) {
+        throw new Error("No checkout URL received. Please try again.");
+      }
+
       window.location.href = data.checkout_url;
     } catch (error: any) {
       toast({

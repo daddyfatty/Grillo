@@ -40,6 +40,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items]);
 
   const matchItem = (item: CartItem, productId: number, variationId?: number) => {
+    if (!item?.product?.id) return false;
     if (variationId) {
       return item.product.id === productId && item.variation_id === variationId;
     }
@@ -79,14 +80,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clearCart = useCallback(() => setItems([]), []);
 
   const getItemCount = useCallback(
-    () => items.reduce((sum, item) => sum + item.quantity, 0),
+    () => items.reduce((sum, item) => sum + (item?.quantity || 0), 0),
     [items]
   );
 
   const getSubtotal = useCallback(
     () =>
       items.reduce(
-        (sum, item) => sum + parseFloat(item.product.price || "0") * item.quantity,
+        (sum, item) => {
+          if (!item?.product?.price) return sum;
+          return sum + parseFloat(item.product.price) * item.quantity;
+        },
         0
       ),
     [items]
