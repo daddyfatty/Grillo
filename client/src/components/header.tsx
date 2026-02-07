@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { Phone, Search, ShoppingCart, Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
   DropdownMenu,
@@ -40,6 +39,23 @@ export default function Header() {
   const [, setLocation] = useLocation();
   const { getItemCount } = useCart();
   const itemCount = getItemCount();
+  const prevCountRef = useRef(itemCount);
+  const [bounce, setBounce] = useState(false);
+
+  useEffect(() => {
+    if (itemCount > prevCountRef.current) {
+      setBounce(true);
+      const timer = setTimeout(() => setBounce(false), 500);
+      return () => clearTimeout(timer);
+    }
+    prevCountRef.current = itemCount;
+  }, [itemCount]);
+
+  useEffect(() => {
+    if (!bounce) {
+      prevCountRef.current = itemCount;
+    }
+  }, [bounce, itemCount]);
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -161,14 +177,20 @@ export default function Header() {
             </Button>
 
             <Link href="/cart">
-              <Button variant="ghost" className="relative gap-2" data-testid="button-cart">
+              <button
+                className={`relative flex items-center gap-1.5 px-3 py-2 rounded-md transition-colors hover:bg-accent/50 ${bounce ? "animate-cart-bounce" : ""}`}
+                data-testid="button-cart"
+              >
                 <ShoppingCart className="w-5 h-5" />
                 {itemCount > 0 && (
-                  <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs">
+                  <span
+                    className="flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-primary-foreground text-xs font-semibold leading-none"
+                    data-testid="text-cart-count"
+                  >
                     {itemCount}
-                  </Badge>
+                  </span>
                 )}
-              </Button>
+              </button>
             </Link>
 
             <Sheet>
