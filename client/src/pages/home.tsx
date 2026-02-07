@@ -248,18 +248,20 @@ export default function HomePage() {
         <p className="text-muted-foreground mb-6" data-testid="text-categories-description">Core categories we supply every day — from small homeowner projects to contractor installs.</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {categories.map((cat) => (
-            <Link key={cat.slug} href={`/category/${cat.slug}`}>
-              <Card className="p-5 hover-elevate flex items-start gap-4 h-full" data-testid={`card-category-${cat.slug}`}>
-                <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
-                  <cat.icon className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-sm mb-1">{decodeHtml(cat.name)}</h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{cat.description}</p>
-                </div>
-              </Card>
-            </Link>
+          {categories.map((cat, i) => (
+            <FadeUpOnView key={cat.slug} delay={i * 100}>
+              <Link href={`/category/${cat.slug}`}>
+                <Card className="p-5 hover-elevate flex items-start gap-4 h-full" data-testid={`card-category-${cat.slug}`}>
+                  <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
+                    <cat.icon className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-sm mb-1">{decodeHtml(cat.name)}</h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{cat.description}</p>
+                  </div>
+                </Card>
+              </Link>
+            </FadeUpOnView>
           ))}
         </div>
 
