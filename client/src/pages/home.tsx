@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import ProductCard from "@/components/product-card";
 import ProductGridSkeleton from "@/components/product-grid-skeleton";
 import type { WooProduct } from "@shared/schema";
+import heroSpring from "@/assets/images/hero-spring.png";
 
 const categories = [
   { name: "Soils & Compost", slug: "soils-compost", icon: Leaf, description: "Screened topsoil, compost, garden mixes, and lawn-focused blends." },
@@ -57,6 +58,15 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="w-full">
+        <img
+          src={heroSpring}
+          alt="Beautiful spring landscape with lush greenery and landscape supplies"
+          className="w-full h-auto block"
+          data-testid="img-hero-spring"
+        />
       </section>
 
       <section className="max-w-7xl mx-auto px-4 py-6 w-full">
