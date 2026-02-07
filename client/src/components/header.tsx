@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useCart } from "@/lib/cart";
-import logoImage from "@assets/ogImage.jpg";
+import logoImage from "@/assets/images/grillo-header-logo.png";
 
 const orderOnlineItems = [
   { label: "All Products", href: "/shop" },
@@ -74,7 +74,7 @@ export default function Header() {
             <img
               src={logoImage}
               alt="Grillo Services"
-              className="h-10 md:h-12 object-contain"
+              className="h-12 md:h-14 object-contain"
             />
           </Link>
 
