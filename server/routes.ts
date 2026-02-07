@@ -232,39 +232,23 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Cart is empty" });
       }
 
-      const lineItems = items.map((item: { product_id: number; quantity: number; variation_id?: number }) => {
-        const li: any = { product_id: item.product_id, quantity: item.quantity };
-        if (item.variation_id) li.variation_id = item.variation_id;
-        return li;
+      const params = new URLSearchParams();
+      params.set("grillo_clear_cart", "1");
+
+      items.forEach((item: { product_id: number; quantity: number; variation_id?: number }, index: number) => {
+        params.set(`grillo_items[${index}][id]`, String(item.product_id));
+        params.set(`grillo_items[${index}][qty]`, String(item.quantity));
+        if (item.variation_id) {
+          params.set(`grillo_items[${index}][vid]`, String(item.variation_id));
+        }
       });
 
-      const auth = Buffer.from(`${WC_KEY}:${WC_SECRET}`).toString("base64");
-      const orderResponse = await fetch(`${WP_URL}/wp-json/wc/v3/orders`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Basic ${auth}`,
-        },
-        body: JSON.stringify({
-          status: "pending",
-          line_items: lineItems,
-          set_paid: false,
-        }),
-      });
-
-      if (!orderResponse.ok) {
-        const errorText = await orderResponse.text();
-        log(`Order creation failed: ${orderResponse.status} ${errorText.substring(0, 200)}`, "woocommerce");
-        throw new Error("Failed to create order");
-      }
-
-      const order = await orderResponse.json();
-      log(`Checkout: ${items.length} items → created order #${order.id}, redirecting to payment`, "woocommerce");
+      const checkoutUrl = `${WP_URL}/checkout/?${params.toString()}`;
+      log(`Checkout: ${items.length} item(s) → direct redirect with cart clear`, "woocommerce");
 
       res.json({
-        checkout_url: order.payment_url,
-        order_id: order.id,
-        mode: "order",
+        checkout_url: checkoutUrl,
+        mode: "direct",
       });
     } catch (error: any) {
       log(`Create order error: ${error.message}`, "api");
