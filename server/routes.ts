@@ -232,21 +232,52 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Cart is empty" });
       }
 
-      const addToCartItems = items.map((item: { product_id: number; quantity: number; variation_id?: number }) => ({
-        product_id: item.product_id,
-        quantity: item.quantity,
-        variation_id: item.variation_id,
-        add_url: item.variation_id
-          ? `${WP_URL}/?add-to-cart=${item.product_id}&quantity=${item.quantity}&variation_id=${item.variation_id}`
-          : `${WP_URL}/?add-to-cart=${item.product_id}&quantity=${item.quantity}`,
-      }));
+      if (items.length === 1) {
+        const item = items[0] as { product_id: number; quantity: number; variation_id?: number };
+        const params = new URLSearchParams();
+        params.set("add-to-cart", String(item.product_id));
+        params.set("quantity", String(item.quantity));
+        if (item.variation_id) {
+          params.set("variation_id", String(item.variation_id));
+        }
+        const checkoutUrl = `${WP_URL}/checkout/?${params.toString()}`;
+        log(`Checkout: 1 item → direct redirect to checkout`, "woocommerce");
+        return res.json({ checkout_url: checkoutUrl, mode: "direct" });
+      }
 
-      log(`Checkout: ${items.length} item(s) → adding to WP cart, redirecting to normal checkout`, "woocommerce");
+      const lineItems = items.map((item: { product_id: number; quantity: number; variation_id?: number }) => {
+        const li: any = { product_id: item.product_id, quantity: item.quantity };
+        if (item.variation_id) li.variation_id = item.variation_id;
+        return li;
+      });
+
+      const auth = Buffer.from(`${WC_KEY}:${WC_SECRET}`).toString("base64");
+      const orderResponse = await fetch(`${WP_URL}/wp-json/wc/v3/orders`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Basic ${auth}`,
+        },
+        body: JSON.stringify({
+          status: "pending",
+          line_items: lineItems,
+          set_paid: false,
+        }),
+      });
+
+      if (!orderResponse.ok) {
+        const errorText = await orderResponse.text();
+        log(`Order creation failed: ${orderResponse.status} ${errorText.substring(0, 200)}`, "woocommerce");
+        throw new Error("Failed to create order");
+      }
+
+      const order = await orderResponse.json();
+      log(`Checkout: ${items.length} items → created order #${order.id}, redirecting to payment`, "woocommerce");
 
       res.json({
-        checkout_url: `${WP_URL}/checkout/`,
-        wp_url: WP_URL,
-        all_items: addToCartItems,
+        checkout_url: order.payment_url,
+        order_id: order.id,
+        mode: "order",
       });
     } catch (error: any) {
       log(`Create order error: ${error.message}`, "api");
