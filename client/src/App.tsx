@@ -47,6 +47,7 @@ function App() {
             <Route path="/checkout-bridge" component={CheckoutBridge} />
             <Route>
               <div className="flex flex-col min-h-screen">
+                <ScrollToTop />
                 <Header />
                 <main className="flex-1">
                   <Router />
