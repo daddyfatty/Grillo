@@ -28,7 +28,7 @@ const springProductIds = [3720, 7266, 3732, 3745, 3744, 3862];
 
 export default function HomePage() {
   const { data: featuredProducts, isLoading: productsLoading } = useQuery<WooProduct[]>({
-    queryKey: ["/api/products?featured=true&per_page=6"],
+    queryKey: ["/api/products?orderby=popularity&per_page=6"],
   });
 
   const { data: springProducts, isLoading: springLoading } = useQuery<WooProduct[]>({
@@ -162,8 +162,8 @@ export default function HomePage() {
       </section>
 
       <section className="max-w-7xl mx-auto px-4 py-12 w-full">
-        <h2 className="text-2xl font-bold mb-2" data-testid="text-featured-heading">Featured Products</h2>
-        <p className="text-muted-foreground mb-6" data-testid="text-featured-description">Popular items from our yard in Milford, CT.</p>
+        <h2 className="text-2xl font-bold mb-2" data-testid="text-featured-heading">Popular Products</h2>
+        <p className="text-muted-foreground mb-6" data-testid="text-featured-description">Best sellers from our yard in Milford, CT.</p>
 
         {productsLoading ? (
           <ProductGridSkeleton count={6} />
