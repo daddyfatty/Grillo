@@ -182,13 +182,13 @@ export default function Header() {
 
             <Link href="/cart">
               <button
-                className={`relative flex items-center gap-1.5 px-3 py-2 rounded-md transition-colors hover:bg-accent/50 ${bounce ? "animate-cart-bounce" : ""}`}
+                className={`relative flex items-center gap-2 px-4 py-2 rounded-md transition-colors hover:bg-accent/50 ${bounce ? "animate-cart-bounce" : ""}`}
                 data-testid="button-cart"
               >
-                <ShoppingCart className="w-5 h-5" />
+                <ShoppingCart className="w-6 h-6" />
                 {itemCount > 0 && (
                   <span
-                    className="flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-primary-foreground text-xs font-semibold leading-none"
+                    className="flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full bg-primary text-primary-foreground text-sm font-bold leading-none"
                     data-testid="text-cart-count"
                   >
                     {itemCount}
