@@ -28,6 +28,7 @@ A modern React-based headless frontend for Grillo Services (grilloservices.com),
 - `GET /api/products/:id` - Get single product by ID
 - `GET /api/categories` - List product categories
 - `GET /api/search?q=term` - Search products
+- `POST /api/create-order` - Create WooCommerce order from cart items, returns checkout URL
 - `GET /api/health` - Health check with WC configuration status
 
 ## Pages
@@ -38,5 +39,17 @@ A modern React-based headless frontend for Grillo Services (grilloservices.com),
 - `/cart` - Shopping cart with checkout redirect to WordPress
 - `/search?q=term` - Product search results
 
+## Checkout Flow
+- When user clicks "Proceed to Checkout", the frontend calls POST /api/create-order with cart items
+- Backend first tries to create a WooCommerce order via wc/v3/orders API (requires write permissions on API key)
+- If that succeeds, redirects to /checkout/order-pay/{id}/?pay_for_order=true&key={key}
+- If API key is read-only, falls back to WooCommerce add-to-cart URL (?add-to-cart=ID&quantity=N)
+- Cart is cleared only after the new tab opens successfully
+- **Note**: For full multi-item checkout support, the WC API key needs Read/Write permissions (currently read-only)
+
 ## Recent Changes
+- 2026-02-07: Checkout flow - cart items now transfer to WooCommerce via order creation or add-to-cart URL
+- 2026-02-07: Hero section updated with spring lawn background image
+- 2026-02-07: Product images changed to scale-to-fit (no cropping), natural aspect ratio
+- 2026-02-07: Product grids changed to 3-column layout
 - 2026-02-06: Initial build - headless WooCommerce frontend with full e-commerce flow

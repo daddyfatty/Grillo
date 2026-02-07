@@ -182,6 +182,72 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/create-order", async (req, res) => {
+    try {
+      const { items } = req.body;
+
+      if (!items || !Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({ message: "Cart is empty" });
+      }
+
+      const lineItems = items.map((item: { product_id: number; quantity: number }) => ({
+        product_id: item.product_id,
+        quantity: item.quantity,
+      }));
+
+      try {
+        const url = `${WP_URL}/wp-json/wc/v3/orders?consumer_key=${WC_KEY}&consumer_secret=${WC_SECRET}`;
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            status: "pending",
+            line_items: lineItems,
+            set_paid: false,
+          }),
+        });
+
+        if (response.ok) {
+          const order = await response.json();
+          const checkoutUrl = `${WP_URL}/checkout/order-pay/${order.id}/?pay_for_order=true&key=${order.order_key}`;
+          log(`Order created: #${order.id}, redirecting to checkout`, "woocommerce");
+          return res.json({ order_id: order.id, checkout_url: checkoutUrl });
+        }
+
+        const errorText = await response.text();
+        log(`WC order API returned ${response.status}: ${errorText.substring(0, 200)}`, "woocommerce");
+      } catch (wcError: any) {
+        log(`WC order API error: ${wcError.message}`, "woocommerce");
+      }
+
+      log("Falling back to add-to-cart URL approach", "woocommerce");
+      const queryParts = items.map(
+        (item: { product_id: number; quantity: number }) =>
+          `add-to-cart[]=${item.product_id}&quantity[]=${item.quantity}`
+      );
+      const firstItem = items[0];
+      let cartUrl: string;
+      if (items.length === 1) {
+        cartUrl = `${WP_URL}/checkout/?add-to-cart=${firstItem.product_id}&quantity=${firstItem.quantity}`;
+      } else {
+        cartUrl = `${WP_URL}/?add-to-cart=${firstItem.product_id}&quantity=${firstItem.quantity}`;
+      }
+
+      res.json({
+        checkout_url: cartUrl,
+        fallback: true,
+        all_items: items.map((item: { product_id: number; quantity: number }) => ({
+          add_url: `${WP_URL}/?add-to-cart=${item.product_id}&quantity=${item.quantity}`,
+          product_id: item.product_id,
+          quantity: item.quantity,
+        })),
+      });
+    } catch (error: any) {
+      log(`Create order error: ${error.message}`, "api");
+      res.status(500).json({ message: "Failed to create order", error: error.message });
+    }
+  });
+
   app.get("/api/health", (_req, res) => {
     res.json({
       status: "ok",

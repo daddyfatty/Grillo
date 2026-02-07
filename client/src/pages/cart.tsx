@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Link } from "wouter";
-import { Minus, Plus, Trash2, ShoppingCart, ArrowLeft, ArrowRight } from "lucide-react";
+import { Minus, Plus, Trash2, ShoppingCart, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { useToast } from "@/hooks/use-toast";
 import { useCart } from "@/lib/cart";
 
 function formatPrice(num: number) {
@@ -12,7 +14,49 @@ function formatPrice(num: number) {
 export default function CartPage() {
   const { items, removeItem, updateQuantity, clearCart, getSubtotal } = useCart();
   const subtotal = getSubtotal();
-  const wordpressCheckoutUrl = "https://www.grilloservices.com/checkout/";
+  const [checkingOut, setCheckingOut] = useState(false);
+  const { toast } = useToast();
+
+  async function handleCheckout() {
+    setCheckingOut(true);
+    try {
+      const orderItems = items.map((item) => ({
+        product_id: item.product.id,
+        quantity: item.quantity,
+      }));
+
+      const response = await fetch("/api/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: orderItems }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to create order");
+      }
+
+      const data = await response.json();
+      const newTab = window.open(data.checkout_url, "_blank");
+
+      if (newTab) {
+        clearCart();
+      } else {
+        toast({
+          title: "Pop-up blocked",
+          description: "Please allow pop-ups for this site, then try again.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Checkout Error",
+        description: "Something went wrong. Please try again or call us at (203) 877-5070.",
+        variant: "destructive",
+      });
+    } finally {
+      setCheckingOut(false);
+    }
+  }
 
   if (items.length === 0) {
     return (
@@ -142,14 +186,26 @@ export default function CartPage() {
               <span className="font-bold text-lg" data-testid="text-estimated-total">{formatPrice(subtotal)}</span>
             </div>
 
-            <a href={wordpressCheckoutUrl} target="_blank" rel="noopener noreferrer" data-testid="link-checkout">
-              <Button className="w-full gap-2" size="lg" data-testid="button-proceed-checkout">
-                Proceed to Checkout <ArrowRight className="w-4 h-4" />
-              </Button>
-            </a>
+            <Button
+              className="w-full gap-2"
+              size="lg"
+              onClick={handleCheckout}
+              disabled={checkingOut}
+              data-testid="button-proceed-checkout"
+            >
+              {checkingOut ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" /> Creating Order...
+                </>
+              ) : (
+                <>
+                  Proceed to Checkout <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </Button>
 
             <p className="text-xs text-muted-foreground text-center mt-3" data-testid="text-checkout-note">
-              You'll complete your order on our secure checkout page.
+              Your order will be created and you'll complete payment on our secure checkout page.
             </p>
 
             <Separator className="my-4" />
