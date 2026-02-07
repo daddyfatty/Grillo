@@ -1,37 +1,77 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
-import { Phone, Search, ShoppingCart, Menu, X, ChevronDown } from "lucide-react";
+import { Phone, Search, ShoppingCart, Menu, ChevronDown, Leaf, Trees, Mountain, Gem, Snowflake, Sprout, Flame, ShoppingBag, Wheat, Package, Truck, FlaskConical, Pickaxe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useCart } from "@/lib/cart";
 import logoImage from "@/assets/images/grillo-header-logo.png";
 
 const orderOnlineItems = [
-  { label: "All Products", href: "/shop" },
-  { label: "Soils & Compost", href: "/category/soils-compost" },
-  { label: "Mulch", href: "/category/mulch" },
-  { label: "Sand & Aggregates", href: "/category/sands-aggregates" },
-  { label: "Decorative Stone", href: "/category/decorative-stone" },
-  { label: "Winter Products", href: "/category/winter-products" },
-  { label: "Grass Seed & Hay", href: "/category/hay" },
-  { label: "Organic Fertilizer", href: "/category/organic-fertilizer" },
-  { label: "Firewood", href: "/category/fire" },
+  { label: "All Products", href: "/shop", icon: ShoppingBag },
+  { label: "Soils & Compost", href: "/category/soils-compost", icon: Leaf },
+  { label: "Mulch", href: "/category/mulch", icon: Trees },
+  { label: "Sand & Aggregates", href: "/category/sands-aggregates", icon: Mountain },
+  { label: "Decorative Stone", href: "/category/decorative-stone", icon: Gem },
+  { label: "Winter Products", href: "/category/winter-products", icon: Snowflake },
+  { label: "Grass Seed & Hay", href: "/category/hay", icon: Wheat },
+  { label: "Organic Fertilizer", href: "/category/organic-fertilizer", icon: Sprout },
+  { label: "Firewood", href: "/category/fire", icon: Flame },
 ];
 
 const productItems = [
-  { label: "Topsoil & Compost", href: "/topsoil-and-compost" },
-  { label: "Mulch Products", href: "/mulch-products" },
-  { label: "Sand & Gravel", href: "/sand-and-gravel" },
-  { label: "Decorative Gravels", href: "/decorative-gravels" },
-  { label: "Custom Soil Blends", href: "/custom-soil" },
+  { label: "Topsoil & Compost", href: "/topsoil-and-compost", icon: Leaf },
+  { label: "Mulch Products", href: "/mulch-products", icon: Trees },
+  { label: "Sand & Gravel", href: "/sand-and-gravel", icon: Pickaxe },
+  { label: "Decorative Gravels", href: "/decorative-gravels", icon: Gem },
+  { label: "Custom Soil Blends", href: "/custom-soil", icon: FlaskConical },
 ];
+
+function HoverDropdown({ label, items, testId }: { label: string; items: typeof orderOnlineItems; testId: string }) {
+  const [open, setOpen] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function handleEnter() {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setOpen(true);
+  }
+
+  function handleLeave() {
+    timeoutRef.current = setTimeout(() => setOpen(false), 150);
+  }
+
+  return (
+    <div
+      className="relative"
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
+    >
+      <Button variant="ghost" className="text-sm font-medium gap-1" data-testid={testId}>
+        {label} <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+      </Button>
+      <div
+        className={`absolute top-full left-0 z-50 min-w-[220px] bg-background border rounded-md shadow-lg overflow-hidden transition-all duration-200 origin-top ${
+          open ? "opacity-100 scale-y-100 translate-y-0" : "opacity-0 scale-y-95 -translate-y-1 pointer-events-none"
+        }`}
+      >
+        <div className="py-1">
+          {items.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group flex items-center gap-2.5 px-3 py-2 text-sm text-foreground/80 hover:bg-accent/50 transition-colors"
+              data-testid={`nav-item-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
+              onClick={() => setOpen(false)}
+            >
+              <item.icon className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+              <span className="group-hover:text-foreground transition-colors">{item.label}</span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -106,22 +146,7 @@ export default function Header() {
       <nav className="bg-background border-b">
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 py-0">
           <div className="hidden lg:flex items-center gap-1">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="text-sm font-medium gap-1" data-testid="nav-order-online">
-                  Order Online <ChevronDown className="w-3 h-3" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
-                {orderOnlineItems.map((item) => (
-                  <DropdownMenuItem key={item.href} asChild>
-                    <Link href={item.href} data-testid={`nav-order-${item.label.toLowerCase().replace(/\s+/g, '-')}`}>
-                      {item.label}
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <HoverDropdown label="Order Online" items={orderOnlineItems} testId="nav-order-online" />
 
             <Link href="/category/dumpsters">
               <Button variant="ghost" className="text-sm font-medium" data-testid="nav-dumpster">
@@ -129,22 +154,7 @@ export default function Header() {
               </Button>
             </Link>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="text-sm font-medium gap-1" data-testid="nav-products">
-                  Products <ChevronDown className="w-3 h-3" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
-                {productItems.map((item) => (
-                  <DropdownMenuItem key={item.href} asChild>
-                    <Link href={item.href}>
-                      {item.label}
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <HoverDropdown label="Products" items={productItems} testId="nav-products" />
 
             <Link href="/prices">
               <Button variant="ghost" className="text-sm font-medium" data-testid="nav-prices">
@@ -212,22 +222,33 @@ export default function Header() {
                     <div className="border-b">
                       <p className="px-4 pt-3 pb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Order Online</p>
                       {orderOnlineItems.map((item) => (
-                        <Link key={item.href} href={item.href} className="block px-6 py-2 text-sm">
+                        <Link key={item.href} href={item.href} className="flex items-center gap-2.5 px-4 py-2 text-sm">
+                          <item.icon className="w-4 h-4 text-primary shrink-0" />
                           {item.label}
                         </Link>
                       ))}
                     </div>
-                    <Link href="/category/dumpsters" className="block px-4 py-3 border-b text-sm font-medium">Dumpster Rental</Link>
+                    <Link href="/category/dumpsters" className="flex items-center gap-2.5 px-4 py-3 border-b text-sm font-medium">
+                      <Truck className="w-4 h-4 text-primary shrink-0" />
+                      Dumpster Rental
+                    </Link>
                     <div className="border-b">
                       <p className="px-4 pt-3 pb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Products</p>
                       {productItems.map((item) => (
-                        <Link key={item.href} href={item.href} className="block px-6 py-2 text-sm">
+                        <Link key={item.href} href={item.href} className="flex items-center gap-2.5 px-4 py-2 text-sm">
+                          <item.icon className="w-4 h-4 text-primary shrink-0" />
                           {item.label}
                         </Link>
                       ))}
                     </div>
-                    <Link href="/prices" className="px-4 py-3 border-b text-sm font-medium">Prices</Link>
-                    <Link href="/contact" className="px-4 py-3 border-b text-sm font-medium">Contact Us</Link>
+                    <Link href="/prices" className="flex items-center gap-2.5 px-4 py-3 border-b text-sm font-medium">
+                      <Package className="w-4 h-4 text-primary shrink-0" />
+                      Prices
+                    </Link>
+                    <Link href="/contact" className="flex items-center gap-2.5 px-4 py-3 border-b text-sm font-medium">
+                      <Phone className="w-4 h-4 text-primary shrink-0" />
+                      Contact Us
+                    </Link>
                   </nav>
                 </div>
               </SheetContent>
