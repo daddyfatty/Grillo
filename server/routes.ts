@@ -232,19 +232,6 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Cart is empty" });
       }
 
-      if (items.length === 1) {
-        const item = items[0] as { product_id: number; quantity: number; variation_id?: number };
-        const params = new URLSearchParams();
-        params.set("add-to-cart", String(item.product_id));
-        params.set("quantity", String(item.quantity));
-        if (item.variation_id) {
-          params.set("variation_id", String(item.variation_id));
-        }
-        const checkoutUrl = `${WP_URL}/checkout/?${params.toString()}`;
-        log(`Checkout: 1 item → direct redirect to checkout`, "woocommerce");
-        return res.json({ checkout_url: checkoutUrl, mode: "direct" });
-      }
-
       const lineItems = items.map((item: { product_id: number; quantity: number; variation_id?: number }) => {
         const li: any = { product_id: item.product_id, quantity: item.quantity };
         if (item.variation_id) li.variation_id = item.variation_id;

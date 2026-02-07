@@ -203,9 +203,7 @@ export default function CartPage() {
             </Button>
 
             <p className="text-xs text-muted-foreground text-center mt-3" data-testid="text-checkout-note">
-              {items.length === 1
-                ? "You'll complete shipping, scheduling, and payment on our secure checkout page."
-                : "You'll be taken to a secure payment page. For delivery scheduling, we'll follow up after your order."}
+              You'll be taken to a secure payment page with your order details. We'll follow up to schedule delivery.
             </p>
 
             <Separator className="my-4" />

@@ -41,13 +41,15 @@ A modern React-based headless frontend for Grillo Services (grilloservices.com),
 
 ## Checkout Flow
 - When user clicks "Proceed to Checkout", the frontend calls POST /api/create-order with cart items
-- **Single-item carts**: Server returns a direct checkout URL (`grilloservices.com/checkout/?add-to-cart=ID&quantity=Q`). Main window redirects directly — user lands on the full WP/Elementor checkout with their item already in the cart. Full shipping, scheduling, and payment experience preserved.
-- **Multi-item carts**: Server creates a real WooCommerce order via REST API (status: pending) and returns the `payment_url`. Main window redirects to the order-pay page where user completes payment. Delivery scheduling handled via follow-up.
+- Server creates a real WooCommerce order via REST API (status: pending) with all cart items and returns the `payment_url`
+- Main window redirects to the order-pay page where customer reviews items and completes payment
+- This bypasses the WP session cart entirely — avoids stale/accumulated items from previous visits
 - No popups, no new windows/tabs — works reliably on mobile and avoids popup blockers
 - Cart items persist in localStorage (not cleared on checkout redirect)
+- Delivery scheduling handled via follow-up communication after order
 
 ## Recent Changes
-- 2026-02-07: Checkout flow rewritten - popup-free direct redirect (single-item → WP checkout, multi-item → order-pay)
+- 2026-02-07: Checkout changed to order-pay for ALL carts (bypasses WP cart accumulation issue)
 - 2026-02-07: Homepage updated to Father's Day theme with curated backyard project products
 - 2026-02-07: Product images changed to scale-to-fit (no cropping), natural aspect ratio
 - 2026-02-07: Product grids changed to 3-column layout
