@@ -28,10 +28,6 @@ const stats = [
 const springProductIds = [3720, 7266, 3732, 3745, 3744, 3862];
 
 export default function HomePage() {
-  const { data: featuredProducts, isLoading: productsLoading } = useQuery<WooProduct[]>({
-    queryKey: ["/api/products?orderby=popularity&per_page=6"],
-  });
-
   const { data: springProducts, isLoading: springLoading } = useQuery<WooProduct[]>({
     queryKey: [`/api/products?include=${springProductIds.join(",")}&per_page=${springProductIds.length}`],
   });
@@ -162,26 +158,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 py-12 w-full">
-        <h2 className="text-2xl font-bold mb-2" data-testid="text-featured-heading">Popular Products</h2>
-        <p className="text-muted-foreground mb-6" data-testid="text-featured-description">Best sellers from our yard in Milford, CT.</p>
-
-        {productsLoading ? (
-          <ProductGridSkeleton count={6} />
-        ) : featuredProducts && featuredProducts.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        ) : (
-          <Card className="p-8 text-center">
-            <Truck className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-            <p className="font-medium mb-1" data-testid="text-products-loading">Products Loading</p>
-            <p className="text-sm text-muted-foreground">Connect your WooCommerce API keys to display products from your store.</p>
-          </Card>
-        )}
-      </section>
 
       <section className="relative w-full overflow-hidden" data-testid="section-topsoil-video">
         <div className="absolute inset-0 z-0 pointer-events-none">
