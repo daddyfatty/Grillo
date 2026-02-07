@@ -168,7 +168,6 @@ export default function Header() {
                     {itemCount}
                   </Badge>
                 )}
-                <span className="hidden sm:inline text-sm">{itemCount}</span>
               </Button>
             </Link>
 
