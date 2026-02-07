@@ -21,12 +21,12 @@ export default function ProductCard({ product }: { product: WooProduct }) {
   return (
     <Card className="group overflow-visible flex flex-col hover-elevate" data-testid={`card-product-${product.id}`}>
       <Link href={`/product/${product.slug}`} data-testid={`link-product-${product.id}`}>
-        <div className="relative overflow-hidden rounded-t-md bg-[#4a4a3e]">
+        <div className="relative overflow-hidden rounded-t-md bg-[#4a4a3e] aspect-square">
           {mainImage ? (
             <img
               src={mainImage.src}
               alt={mainImage.alt || product.name}
-              className="w-full h-auto block"
+              className="w-full h-full object-cover"
               loading="lazy"
               data-testid={`img-product-${product.id}`}
             />
