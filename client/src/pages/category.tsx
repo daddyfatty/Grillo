@@ -37,15 +37,29 @@ export default function CategoryPage() {
   const { slug } = useParams<{ slug: string }>();
   const [orderBy, setOrderBy] = useState("date");
   const [page, setPage] = useState(1);
-  const perPage = 12;
+  const perPage = 24;
 
   const displayName = categoryNames[slug || ""] || slug?.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()) || "Products";
   const description = categoryDescriptions[slug || ""];
 
-  const { data: products, isLoading } = useQuery<WooProduct[]>({
+  const { data, isLoading } = useQuery<{ products: WooProduct[]; total: number; totalPages: number }>({
     queryKey: [`/api/products?category_slug=${slug}&per_page=${perPage}&page=${page}&orderby=${orderBy}`],
+    queryFn: async () => {
+      const res = await fetch(`/api/products?category_slug=${slug}&per_page=${perPage}&page=${page}&orderby=${orderBy}`);
+      if (!res.ok) throw new Error("Failed to fetch products");
+      const products = await res.json();
+      return {
+        products,
+        total: parseInt(res.headers.get("x-wp-total") || "0", 10),
+        totalPages: parseInt(res.headers.get("x-wp-totalpages") || "0", 10),
+      };
+    },
     enabled: !!slug,
   });
+
+  const products = data?.products;
+  const total = data?.total || 0;
+  const totalPages = data?.totalPages || 0;
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
@@ -56,7 +70,7 @@ export default function CategoryPage() {
 
       <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
         <p className="text-sm text-muted-foreground" data-testid="text-category-count">
-          {products ? `${products.length} products` : "Loading..."}
+          {total > 0 ? `${total} products` : isLoading ? "Loading..." : "No products"}
         </p>
         <Select value={orderBy} onValueChange={(v) => { setOrderBy(v); setPage(1); }}>
           <SelectTrigger className="w-44" data-testid="select-category-sort">
@@ -73,7 +87,7 @@ export default function CategoryPage() {
       </div>
 
       {isLoading ? (
-        <ProductGridSkeleton count={8} />
+        <ProductGridSkeleton count={12} />
       ) : products && products.length > 0 ? (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -82,25 +96,29 @@ export default function CategoryPage() {
             ))}
           </div>
 
-          <div className="flex items-center justify-center gap-2 mt-8">
-            <Button
-              variant="outline"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              data-testid="button-category-prev"
-            >
-              Previous
-            </Button>
-            <span className="text-sm text-muted-foreground px-3" data-testid="text-category-page">Page {page}</span>
-            <Button
-              variant="outline"
-              disabled={!products || products.length < perPage}
-              onClick={() => setPage((p) => p + 1)}
-              data-testid="button-category-next"
-            >
-              Next
-            </Button>
-          </div>
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-2 mt-8">
+              <Button
+                variant="outline"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                data-testid="button-category-prev"
+              >
+                Previous
+              </Button>
+              <span className="text-sm text-muted-foreground px-3" data-testid="text-category-page">
+                Page {page} of {totalPages}
+              </span>
+              <Button
+                variant="outline"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => p + 1)}
+                data-testid="button-category-next"
+              >
+                Next
+              </Button>
+            </div>
+          )}
         </>
       ) : (
         <Card className="p-8 text-center">

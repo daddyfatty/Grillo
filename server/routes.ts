@@ -38,6 +38,34 @@ async function wcFetch(endpoint: string, params: Record<string, string> = {}) {
   return response.json();
 }
 
+async function wcFetchWithHeaders(endpoint: string, params: Record<string, string> = {}) {
+  params.consumer_key = WC_KEY;
+  params.consumer_secret = WC_SECRET;
+
+  const queryParams = new URLSearchParams(params);
+  const separator = queryParams.toString() ? "?" : "";
+  const url = `${WP_URL}/wp-json/wc/v3/${endpoint}${separator}${queryParams.toString()}`;
+
+  log(`WC API: ${endpoint}`, "woocommerce");
+
+  const response = await fetch(url, {
+    headers: { "Content-Type": "application/json" },
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    log(`WC API Error ${response.status}: ${errorText.substring(0, 200)}`, "woocommerce");
+    throw new Error(`WooCommerce API error: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return {
+    data,
+    total: parseInt(response.headers.get("x-wp-total") || "0", 10),
+    totalPages: parseInt(response.headers.get("x-wp-totalpages") || "0", 10),
+  };
+}
+
 async function wpFetch(endpoint: string, params: Record<string, string> = {}) {
   const queryParams = new URLSearchParams(params);
   const separator = queryParams.toString() ? "?" : "";
@@ -108,8 +136,10 @@ export async function registerRoutes(
         params.featured = "true";
       }
 
-      const products = await wcFetch("products", params);
-      res.json(products);
+      const result = await wcFetchWithHeaders("products", params);
+      res.set("x-wp-total", String(result.total));
+      res.set("x-wp-totalpages", String(result.totalPages));
+      res.json(result.data);
     } catch (error: any) {
       log(`Products error: ${error.message}`, "api");
       res.status(500).json({ message: "Failed to fetch products", error: error.message });
