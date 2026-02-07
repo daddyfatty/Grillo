@@ -19,6 +19,7 @@ const categoryNames: Record<string, string> = {
   "organic-fertilizer": "Organic Fertilizer",
   "fire": "Firewood",
   "fertilizers": "Fertilizers",
+  "dumpsters": "Dumpster Rental",
   "20-yards-free-delivery": "20 Yards - Bulk Delivery Rate",
 };
 
@@ -31,6 +32,7 @@ const categoryDescriptions: Record<string, string> = {
   "hay": "Quality grass seed and hay for lawns, fields, and erosion control.",
   "organic-fertilizer": "Organic fertilizers to enrich your soil naturally.",
   "fire": "Seasoned firewood for warmth and ambiance.",
+  "dumpsters": "Click a dumpster type, then choose your size. Delivery available across Connecticut.",
 };
 
 export default function CategoryPage() {
@@ -90,7 +92,7 @@ export default function CategoryPage() {
         <ProductGridSkeleton count={12} />
       ) : products && products.length > 0 ? (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <div className={`grid grid-cols-1 sm:grid-cols-2 ${slug === "dumpsters" ? "" : "md:grid-cols-3"} gap-4`}>
             {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
