@@ -1,13 +1,17 @@
+import { useState, useEffect, useCallback } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Truck, TreePine, Mountain, Shovel, Leaf, Sprout, Phone, Sun, Container, ExternalLink } from "lucide-react";
+import { ArrowRight, Truck, TreePine, Mountain, Shovel, Leaf, Sprout, Phone, Sun, Container, ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import ProductCard from "@/components/product-card";
 import ProductGridSkeleton from "@/components/product-grid-skeleton";
 import type { WooProduct } from "@shared/schema";
 import { decodeHtml } from "@/lib/utils-html";
-import heroEarlySpring from "@/assets/images/hero-early-spring.png";
+import heroSpring from "@/assets/images/hero-early-spring.png";
+import heroSummer from "@/assets/images/hero-summer.jpg";
+import heroFall from "@/assets/images/hero-fall.jpg";
+import heroWinter from "@/assets/images/hero-winter.jpg";
 
 const categories = [
   { name: "Soils & Compost", slug: "soils-compost", icon: Leaf, description: "Screened topsoil, compost, garden mixes, and lawn-focused blends." },
@@ -25,38 +29,117 @@ const stats = [
   { label: "Full Fleet", sub: "Tri-axles + walking floors" },
 ];
 
+const heroSlides = [
+  {
+    image: heroSpring,
+    eyebrow: "Spring Is Here",
+    eyebrowColor: "text-emerald-300",
+    title: "Get Your Yard Ready While the Weather's Warm",
+    subtitle: "Fresh topsoil for new lawns, mulch for the beds, compost for the garden \u2014 everything you need to get a head start on spring. Bulk supplies from our family yard in Milford, CT.",
+    cta: "Shop Spring Essentials",
+    ctaLink: "/shop",
+  },
+  {
+    image: heroSummer,
+    eyebrow: "Summer Season",
+    eyebrowColor: "text-yellow-300",
+    title: "Keep Your Landscape Looking Its Best All Summer",
+    subtitle: "Top-dress with fresh mulch, replenish garden beds with compost, and keep projects moving with sand, gravel, and decorative stone. We deliver across Connecticut.",
+    cta: "Shop Summer Supplies",
+    ctaLink: "/shop",
+  },
+  {
+    image: heroFall,
+    eyebrow: "Fall Prep",
+    eyebrowColor: "text-orange-300",
+    title: "Prepare Your Yard Before the Ground Freezes",
+    subtitle: "Overseed with quality grass seed, protect beds with a fresh layer of mulch, and amend your soil with compost before winter sets in. Stock up now from Milford, CT.",
+    cta: "Shop Fall Essentials",
+    ctaLink: "/shop",
+  },
+  {
+    image: heroWinter,
+    eyebrow: "Winter Ready",
+    eyebrowColor: "text-sky-300",
+    title: "Stay Ahead of Ice and Snow This Winter",
+    subtitle: "Bulk road salt, ice melt, and sand/salt mix \u2014 delivered to your property or job site. Order online and we'll keep you stocked through the season.",
+    cta: "Shop Winter Products",
+    ctaLink: "/category/winter-products",
+  },
+];
+
 const springProductIds = [3720, 7266, 3732, 3745, 3744, 3862];
 
 export default function HomePage() {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  const goToSlide = useCallback((index: number) => {
+    if (isTransitioning) return;
+    setIsTransitioning(true);
+    setCurrentSlide(index);
+    setTimeout(() => setIsTransitioning(false), 700);
+  }, [isTransitioning]);
+
+  const nextSlide = useCallback(() => {
+    goToSlide((currentSlide + 1) % heroSlides.length);
+  }, [currentSlide, goToSlide]);
+
+  const prevSlide = useCallback(() => {
+    goToSlide((currentSlide - 1 + heroSlides.length) % heroSlides.length);
+  }, [currentSlide, goToSlide]);
+
+  useEffect(() => {
+    const timer = setInterval(nextSlide, 7000);
+    return () => clearInterval(timer);
+  }, [nextSlide]);
+
   const { data: springProducts, isLoading: springLoading } = useQuery<WooProduct[]>({
     queryKey: [`/api/products?include=${springProductIds.join(",")}&per_page=${springProductIds.length}`],
   });
 
+  const slide = heroSlides[currentSlide];
+
   return (
     <div className="flex flex-col">
-      <section className="relative text-white overflow-hidden">
-        <img
-          src={heroEarlySpring}
-          alt="Fresh mulch and topsoil being spread in a spring yard"
-          className="absolute inset-0 w-full h-full object-cover"
-          data-testid="img-hero-spring"
-        />
+      <section className="relative text-white overflow-hidden" data-testid="section-hero-slider">
+        {heroSlides.map((s, i) => (
+          <img
+            key={i}
+            src={s.image}
+            alt={s.title}
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+              i === currentSlide ? "opacity-100" : "opacity-0"
+            }`}
+            data-testid={`img-hero-slide-${i}`}
+          />
+        ))}
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent" />
+
         <div className="max-w-7xl mx-auto px-4 py-20 md:py-32 relative z-10">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-widest text-emerald-300 mb-2 drop-shadow" data-testid="text-hero-eyebrow">
-              Spring Is Here
+            <p
+              className={`text-sm font-semibold uppercase tracking-widest ${slide.eyebrowColor} mb-2 drop-shadow transition-all duration-500`}
+              data-testid="text-hero-eyebrow"
+            >
+              {slide.eyebrow}
             </p>
-            <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-4 drop-shadow-lg" data-testid="text-hero-title">
-              Get Your Yard Ready While the Weather's Warm
+            <h1
+              className="text-3xl md:text-5xl font-bold leading-tight mb-4 drop-shadow-lg transition-all duration-500"
+              data-testid="text-hero-title"
+            >
+              {slide.title}
             </h1>
-            <p className="text-lg md:text-xl text-white/90 mb-8 leading-relaxed drop-shadow" data-testid="text-hero-subtitle">
-              Fresh topsoil for new lawns, mulch for the beds, compost for the garden — everything you need to get a head start on spring. Bulk supplies from our family yard in Milford, CT.
+            <p
+              className="text-lg md:text-xl text-white/90 mb-8 leading-relaxed drop-shadow transition-all duration-500"
+              data-testid="text-hero-subtitle"
+            >
+              {slide.subtitle}
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/shop">
+              <Link href={slide.ctaLink}>
                 <Button size="lg" className="gap-2" data-testid="button-shop-online">
-                  Shop Spring Essentials <ArrowRight className="w-4 h-4" />
+                  {slide.cta} <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
               <a href="tel:2038775070">
@@ -65,6 +148,35 @@ export default function HomePage() {
                 </Button>
               </a>
             </div>
+          </div>
+
+          <div className="flex items-center gap-4 mt-8">
+            <button
+              onClick={prevSlide}
+              className="w-9 h-9 rounded-full bg-white/15 backdrop-blur flex items-center justify-center transition-colors hover:bg-white/25"
+              data-testid="button-hero-prev"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-2">
+              {heroSlides.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => goToSlide(i)}
+                  className={`rounded-full transition-all duration-300 ${
+                    i === currentSlide ? "w-8 h-2.5 bg-white" : "w-2.5 h-2.5 bg-white/40 hover:bg-white/60"
+                  }`}
+                  data-testid={`button-hero-dot-${i}`}
+                />
+              ))}
+            </div>
+            <button
+              onClick={nextSlide}
+              className="w-9 h-9 rounded-full bg-white/15 backdrop-blur flex items-center justify-center transition-colors hover:bg-white/25"
+              data-testid="button-hero-next"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
           </div>
         </div>
       </section>
