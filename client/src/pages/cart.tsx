@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useCart } from "@/lib/cart";
+import { decodeHtml } from "@/lib/utils-html";
 
 function formatPrice(num: number) {
   return `$${num.toFixed(2)}`;
@@ -23,6 +24,7 @@ export default function CartPage() {
       const orderItems = items.map((item) => ({
         product_id: item.product.id,
         quantity: item.quantity,
+        variation_id: item.variation_id,
       }));
 
       const response = await fetch("/api/create-order", {
@@ -94,9 +96,10 @@ export default function CartPage() {
             const image = item.product.images?.[0];
             const price = parseFloat(item.product.price || "0");
             const lineTotal = price * item.quantity;
+            const itemKey = item.variation_id ? `${item.product.id}-${item.variation_id}` : `${item.product.id}`;
 
             return (
-              <Card key={item.product.id} className="p-4" data-testid={`card-cart-item-${item.product.id}`}>
+              <Card key={itemKey} className="p-4" data-testid={`card-cart-item-${item.product.id}`}>
                 <div className="flex gap-4">
                   <Link href={`/product/${item.product.slug}`} data-testid={`link-cart-product-${item.product.id}`}>
                     <div className="w-20 h-20 rounded-md overflow-hidden bg-muted shrink-0">
@@ -111,9 +114,14 @@ export default function CartPage() {
                   <div className="flex-1 min-w-0">
                     <Link href={`/product/${item.product.slug}`} data-testid={`link-cart-item-name-${item.product.id}`}>
                       <h3 className="font-medium text-sm truncate" data-testid={`text-cart-item-name-${item.product.id}`}>
-                        {item.product.name}
+                        {decodeHtml(item.product.name)}
                       </h3>
                     </Link>
+                    {item.variation_attributes && Object.keys(item.variation_attributes).length > 0 && (
+                      <p className="text-xs text-muted-foreground">
+                        {Object.entries(item.variation_attributes).map(([k, v]) => `${k.replace(/:$/, '')}: ${v}`).join(", ")}
+                      </p>
+                    )}
                     <p className="text-sm text-muted-foreground" data-testid={`text-cart-item-price-${item.product.id}`}>{formatPrice(price)} each</p>
 
                     <div className="flex items-center justify-between mt-2 gap-2 flex-wrap">
@@ -121,7 +129,7 @@ export default function CartPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                          onClick={() => updateQuantity(item.product.id, item.quantity - 1, item.variation_id)}
                           data-testid={`button-cart-decrease-${item.product.id}`}
                         >
                           <Minus className="w-3 h-3" />
@@ -132,7 +140,7 @@ export default function CartPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                          onClick={() => updateQuantity(item.product.id, item.quantity + 1, item.variation_id)}
                           data-testid={`button-cart-increase-${item.product.id}`}
                         >
                           <Plus className="w-3 h-3" />
@@ -147,7 +155,7 @@ export default function CartPage() {
                           variant="ghost"
                           size="icon"
                           className="text-destructive"
-                          onClick={() => removeItem(item.product.id)}
+                          onClick={() => removeItem(item.product.id, item.variation_id)}
                           data-testid={`button-cart-remove-${item.product.id}`}
                         >
                           <Trash2 className="w-4 h-4" />

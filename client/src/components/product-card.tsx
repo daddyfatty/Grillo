@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import type { WooProduct } from "@shared/schema";
+import { decodeHtml } from "@/lib/utils-html";
 
 function formatPrice(price: string) {
   const num = parseFloat(price);
@@ -50,7 +51,7 @@ export default function ProductCard({ product }: { product: WooProduct }) {
       <div className="p-3 flex flex-col flex-1 gap-2">
         <Link href={`/product/${product.slug}`} data-testid={`link-product-name-${product.id}`}>
           <h3 className="font-medium text-sm leading-snug line-clamp-2 min-h-[2.5rem]" data-testid={`text-product-name-${product.id}`}>
-            {product.name}
+            {decodeHtml(product.name)}
           </h3>
         </Link>
 

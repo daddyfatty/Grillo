@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import ProductCard from "@/components/product-card";
 import ProductGridSkeleton from "@/components/product-grid-skeleton";
 import type { WooProduct } from "@shared/schema";
+import { decodeHtml } from "@/lib/utils-html";
 import heroLawn from "@/assets/images/hero-lawn.png";
 
 const categories = [
@@ -128,7 +129,7 @@ export default function HomePage() {
                   <cat.icon className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-sm mb-1">{cat.name}</h3>
+                  <h3 className="font-semibold text-sm mb-1">{decodeHtml(cat.name)}</h3>
                   <p className="text-xs text-muted-foreground leading-relaxed">{cat.description}</p>
                 </div>
               </Card>

@@ -144,6 +144,18 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/products/:id/variations", async (req, res) => {
+    try {
+      const variations = await wcFetch(`products/${req.params.id}/variations`, {
+        per_page: "100",
+      });
+      res.json(variations);
+    } catch (error: any) {
+      log(`Variations error: ${error.message}`, "api");
+      res.status(500).json({ message: "Failed to fetch variations", error: error.message });
+    }
+  });
+
   app.get("/api/categories", async (req, res) => {
     try {
       const params: Record<string, string> = {
@@ -190,10 +202,11 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Cart is empty" });
       }
 
-      const lineItems = items.map((item: { product_id: number; quantity: number }) => ({
-        product_id: item.product_id,
-        quantity: item.quantity,
-      }));
+      const lineItems = items.map((item: { product_id: number; quantity: number; variation_id?: number }) => {
+        const lineItem: any = { product_id: item.product_id, quantity: item.quantity };
+        if (item.variation_id) lineItem.variation_id = item.variation_id;
+        return lineItem;
+      });
 
       try {
         const url = `${WP_URL}/wp-json/wc/v3/orders?consumer_key=${WC_KEY}&consumer_secret=${WC_SECRET}`;

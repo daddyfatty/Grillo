@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "wouter";
 import { ShoppingCart, Minus, Plus, ArrowLeft, Truck, Package } from "lucide-react";
@@ -7,10 +7,23 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import ProductCard from "@/components/product-card";
 import { useCart } from "@/lib/cart";
 import { useToast } from "@/hooks/use-toast";
 import type { WooProduct } from "@shared/schema";
+import { decodeHtml } from "@/lib/utils-html";
+
+interface WooVariation {
+  id: number;
+  price: string;
+  regular_price: string;
+  sale_price: string;
+  on_sale: boolean;
+  stock_status: string;
+  attributes: { id: number; name: string; slug?: string; option: string }[];
+  image?: { id: number; src: string; name?: string; alt?: string };
+}
 
 function formatPrice(price: string) {
   const num = parseFloat(price);
@@ -22,6 +35,7 @@ export default function ProductPage() {
   const { slug } = useParams<{ slug: string }>();
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>({});
   const { addItem } = useCart();
   const { toast } = useToast();
 
@@ -29,10 +43,43 @@ export default function ProductPage() {
     queryKey: ["/api/products/slug", slug],
   });
 
+  const isVariable = product?.type === "variable";
+  const variationAttributes = product?.attributes?.filter(a => a.variation) || [];
+
+  const { data: variations } = useQuery<WooVariation[]>({
+    queryKey: ["/api/products", product?.id, "variations"],
+    queryFn: async () => {
+      const res = await fetch(`/api/products/${product!.id}/variations`);
+      if (!res.ok) throw new Error("Failed to fetch variations");
+      return res.json();
+    },
+    enabled: isVariable && !!product?.id,
+  });
+
   const { data: relatedProducts } = useQuery<WooProduct[]>({
     queryKey: [`/api/products?include=${product?.related_ids?.slice(0, 4).join(",") || ""}`],
     enabled: !!product?.related_ids?.length,
   });
+
+  const selectedVariation = useMemo(() => {
+    if (!isVariable || !variations || variationAttributes.length === 0) return null;
+    const allSelected = variationAttributes.every(attr => selectedAttributes[attr.name]);
+    if (!allSelected) return null;
+
+    return variations.find(v => {
+      if (v.attributes.length === 0) return true;
+      return v.attributes.every(va => {
+        const selected = selectedAttributes[va.name];
+        return selected && selected === va.option;
+      });
+    }) || null;
+  }, [isVariable, variations, variationAttributes, selectedAttributes]);
+
+  const displayPrice = selectedVariation ? selectedVariation.price : product?.price || "";
+  const displayRegularPrice = selectedVariation ? selectedVariation.regular_price : product?.regular_price || "";
+  const displaySalePrice = selectedVariation ? selectedVariation.sale_price : product?.sale_price || "";
+  const displayOnSale = selectedVariation ? selectedVariation.on_sale : product?.on_sale;
+  const displayStockStatus = selectedVariation ? selectedVariation.stock_status : product?.stock_status;
 
   if (isLoading) {
     return (
@@ -63,15 +110,29 @@ export default function ProductPage() {
     );
   }
 
-  const isOnSale = product.on_sale && product.sale_price;
+  const isOnSale = displayOnSale && displaySalePrice;
   const images = product.images || [];
   const currentImage = images[selectedImage] || images[0];
 
+  const needsSelection = isVariable && variationAttributes.length > 0 && !selectedVariation;
+
   function handleAddToCart() {
-    addItem(product, quantity);
+    if (needsSelection) {
+      toast({
+        title: "Please select options",
+        description: `Choose ${variationAttributes.map(a => a.name.replace(/:$/, '')).join(" and ")} before adding to cart.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const variationId = selectedVariation?.id;
+    addItem(product, quantity, variationId, variationId ? selectedAttributes : undefined);
+
+    const attrSummary = Object.entries(selectedAttributes).map(([k, v]) => `${k.replace(/:$/, '')}: ${v}`).join(", ");
     toast({
       title: "Added to cart",
-      description: `${quantity}x ${product.name}`,
+      description: `${quantity}x ${decodeHtml(product.name)}${attrSummary ? ` (${attrSummary})` : ""}`,
     });
   }
 
@@ -122,34 +183,64 @@ export default function ProductPage() {
               {product.categories.map((cat) => (
                 <Link key={cat.id} href={`/category/${cat.slug}`}>
                   <Badge variant="secondary" className="text-xs" data-testid={`badge-category-${cat.slug}`}>
-                    {cat.name}
+                    {decodeHtml(cat.name)}
                   </Badge>
                 </Link>
               ))}
             </div>
           )}
 
-          <h1 className="text-2xl font-bold mb-3" data-testid="text-product-title">{product.name}</h1>
+          <h1 className="text-2xl font-bold mb-3" data-testid="text-product-title">{decodeHtml(product.name)}</h1>
 
           <div className="flex items-center gap-3 mb-4 flex-wrap">
             {isOnSale ? (
               <>
                 <span className="text-2xl font-bold text-primary" data-testid="text-product-sale-price">
-                  {formatPrice(product.sale_price)}
+                  {formatPrice(displaySalePrice)}
                 </span>
                 <span className="text-lg text-muted-foreground line-through" data-testid="text-product-regular-price">
-                  {formatPrice(product.regular_price)}
+                  {formatPrice(displayRegularPrice)}
                 </span>
                 <Badge data-testid="badge-sale">Sale</Badge>
               </>
             ) : (
               <span className="text-2xl font-bold" data-testid="text-product-price">
-                {formatPrice(product.price)}
+                {displayPrice ? formatPrice(displayPrice) : "Select options for price"}
               </span>
             )}
           </div>
 
-          {product.stock_status === "outofstock" ? (
+          {isVariable && variationAttributes.length > 0 && (
+            <div className="space-y-3 mb-4">
+              {variationAttributes.map((attr) => {
+                const label = attr.name.replace(/:$/, '').trim();
+                return (
+                  <div key={attr.name} data-testid={`variation-selector-${label.toLowerCase()}`}>
+                    <label className="text-sm font-medium mb-1 block">{label}</label>
+                    <Select
+                      value={selectedAttributes[attr.name] || ""}
+                      onValueChange={(value) => {
+                        setSelectedAttributes(prev => ({ ...prev, [attr.name]: value }));
+                      }}
+                    >
+                      <SelectTrigger className="w-full" data-testid={`select-trigger-${label.toLowerCase()}`}>
+                        <SelectValue placeholder={`Choose ${label}`} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {attr.options.map((opt) => (
+                          <SelectItem key={opt} value={opt} data-testid={`select-option-${opt.toLowerCase().replace(/\s+/g, '-')}`}>
+                            {opt}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {displayStockStatus === "outofstock" ? (
             <Badge variant="destructive" className="mb-4" data-testid="badge-out-of-stock">Out of Stock</Badge>
           ) : (
             <div className="flex items-center gap-3 mb-4 flex-wrap">

@@ -3,9 +3,9 @@ import type { WooProduct, CartItem } from "@shared/schema";
 
 interface CartContextType {
   items: CartItem[];
-  addItem: (product: WooProduct, quantity?: number) => void;
-  removeItem: (productId: number) => void;
-  updateQuantity: (productId: number, quantity: number) => void;
+  addItem: (product: WooProduct, quantity?: number, variationId?: number, variationAttributes?: Record<string, string>) => void;
+  removeItem: (productId: number, variationId?: number) => void;
+  updateQuantity: (productId: number, quantity: number, variationId?: number) => void;
   clearCart: () => void;
   getItemCount: () => number;
   getSubtotal: () => number;
@@ -34,32 +34,39 @@ export function CartProvider({ children }: { children: ReactNode }) {
     saveCart(items);
   }, [items]);
 
-  const addItem = useCallback((product: WooProduct, quantity = 1) => {
+  const matchItem = (item: CartItem, productId: number, variationId?: number) => {
+    if (variationId) {
+      return item.product.id === productId && item.variation_id === variationId;
+    }
+    return item.product.id === productId && !item.variation_id;
+  };
+
+  const addItem = useCallback((product: WooProduct, quantity = 1, variationId?: number, variationAttributes?: Record<string, string>) => {
     setItems((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
+      const existing = prev.find((item) => matchItem(item, product.id, variationId));
       if (existing) {
         return prev.map((item) =>
-          item.product.id === product.id
+          matchItem(item, product.id, variationId)
             ? { ...item, quantity: item.quantity + quantity }
             : item
         );
       }
-      return [...prev, { product, quantity }];
+      return [...prev, { product, quantity, variation_id: variationId, variation_attributes: variationAttributes }];
     });
   }, []);
 
-  const removeItem = useCallback((productId: number) => {
-    setItems((prev) => prev.filter((item) => item.product.id !== productId));
+  const removeItem = useCallback((productId: number, variationId?: number) => {
+    setItems((prev) => prev.filter((item) => !matchItem(item, productId, variationId)));
   }, []);
 
-  const updateQuantity = useCallback((productId: number, quantity: number) => {
+  const updateQuantity = useCallback((productId: number, quantity: number, variationId?: number) => {
     if (quantity < 1) {
-      setItems((prev) => prev.filter((item) => item.product.id !== productId));
+      setItems((prev) => prev.filter((item) => !matchItem(item, productId, variationId)));
       return;
     }
     setItems((prev) =>
       prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity } : item
+        matchItem(item, productId, variationId) ? { ...item, quantity } : item
       )
     );
   }, []);
