@@ -62,7 +62,7 @@ const heroSlides = [
     eyebrow: "Winter Ready",
     eyebrowColor: "text-sky-300",
     title: "Stay Ahead of Ice and Snow This Winter",
-    subtitle: "Bulk road salt, ice melt, and sand/salt mix \u2014 delivered to your property or job site. Order online and we'll keep you stocked through the season.",
+    subtitle: "Bulk road salt, ice melt, and sand/salt mix \u2014 delivered to your property or job site. Order online and we'll keep you stocked all season long. Available for homeowners, contractors, and municipalities across Connecticut.",
     cta: "Shop Winter Products",
     ctaLink: "/category/winter-products",
   },
@@ -116,7 +116,7 @@ export default function HomePage() {
         ))}
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent" />
 
-        <div className="max-w-7xl mx-auto px-4 py-20 md:py-32 relative z-10">
+        <div className="max-w-7xl mx-auto px-4 py-20 md:py-32 relative z-10 min-h-[420px] md:min-h-[440px] flex flex-col justify-center">
           <div className="max-w-2xl">
             <p
               className={`text-sm font-semibold uppercase tracking-widest ${slide.eyebrowColor} mb-2 drop-shadow transition-all duration-500`}
