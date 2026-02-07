@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Truck, TreePine, Mountain, Shovel, Leaf, Sprout, Phone, Sun } from "lucide-react";
+import { ArrowRight, Truck, TreePine, Mountain, Shovel, Leaf, Sprout, Phone, Sun, Container } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import ProductCard from "@/components/product-card";
@@ -15,6 +15,7 @@ const categories = [
   { name: "Decorative Stone", slug: "decorative-stone", icon: Shovel, description: "Stone and gravels for walkways and landscape design." },
   { name: "Sand & Aggregates", slug: "sands-aggregates", icon: Mountain, description: "Sand, gravel, and base materials for hardscape prep." },
   { name: "Grass Seed & Hay", slug: "hay", icon: Sprout, description: "Quality grass seed mixes, landscape fabric, and hay for lawns and fields." },
+  { name: "Dumpster Rental", slug: "dumpsters", icon: Container, description: "Roll-off dumpsters for cleanouts, construction, and brush. Delivery across CT." },
 ];
 
 const stats = [
