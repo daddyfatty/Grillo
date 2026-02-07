@@ -183,62 +183,55 @@ export default function HomePage() {
         )}
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 py-12 w-full">
-        <Card className="p-6 md:p-8" data-testid="card-topsoil-video">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-start">
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />
-                <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Screened Topsoil Production</span>
-              </div>
-              <h2 className="text-xl md:text-2xl font-bold mb-3" data-testid="text-video-heading">Screening Topsoil at Grillo Services</h2>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-4" data-testid="text-video-description">
-                This video shows our crew screening topsoil on-site in Milford, CT — turning raw
-                material into a consistent, easy-to-work product. With the scale of our yard and
-                processing equipment, Grillo Services operates one of the <strong className="text-foreground">largest topsoil operations in
-                the Northeast</strong>, supplying everyone from homeowners fixing a small lawn area to
-                contractors and large-scale jobs that demand dependable volume.
-              </p>
-              <div className="flex flex-wrap gap-2 mb-4">
-                <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-foreground">
-                  <span className="text-primary font-semibold">Consistent:</span> screened finish
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-foreground">
-                  <span className="text-primary font-semibold">Reliable:</span> repeatable quality
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-foreground">
-                  <span className="text-primary font-semibold">Scale:</span> high-volume production
-                </span>
-              </div>
+      <section className="relative w-full overflow-hidden" data-testid="section-topsoil-video">
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <iframe
+            src="https://www.youtube.com/embed/tk2NOtHQ_KU?autoplay=1&mute=1&loop=1&playlist=tk2NOtHQ_KU&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&iv_load_policy=3&disablekb=1"
+            title="Screening Topsoil at Grillo Services"
+            allow="autoplay; encrypted-media"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300%] h-[300%] md:w-[180%] md:h-[180%]"
+            style={{ border: 0 }}
+            data-testid="iframe-topsoil-video"
+          />
+        </div>
+        <div className="absolute inset-0 bg-black/65 z-[1]" />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 py-16 md:py-24 text-white">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" />
+              <span className="text-xs font-semibold uppercase tracking-widest text-white/70">Screened Topsoil Production</span>
             </div>
-            <div>
-              <div className="relative w-full aspect-video rounded-md overflow-hidden">
-                <iframe
-                  src="https://www.youtube.com/embed/tk2NOtHQ_KU"
-                  title="Screening Topsoil at Grillo Services"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="absolute inset-0 w-full h-full"
-                  data-testid="iframe-topsoil-video"
-                />
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center justify-between mt-4 pt-4 border-t flex-wrap gap-2">
-            <p className="text-xs text-muted-foreground">
-              Watch: Screening topsoil at Grillo Services
+            <h2 className="text-2xl md:text-4xl font-bold mb-4 drop-shadow-lg" data-testid="text-video-heading">Screening Topsoil at Grillo Services</h2>
+            <p className="text-base md:text-lg text-white/85 leading-relaxed mb-6 drop-shadow" data-testid="text-video-description">
+              This video shows our crew screening topsoil on-site in Milford, CT — turning raw
+              material into a consistent, easy-to-work product. With the scale of our yard and
+              processing equipment, Grillo Services operates one of the <strong className="text-white">largest topsoil operations in
+              the Northeast</strong>, supplying everyone from homeowners fixing a small lawn area to
+              contractors and large-scale jobs that demand dependable volume.
             </p>
+            <div className="flex flex-wrap gap-2 mb-6">
+              <span className="inline-flex items-center gap-1.5 text-sm px-4 py-1.5 rounded-full border border-white/20 bg-white/10 backdrop-blur text-white">
+                <span className="text-emerald-300 font-semibold">Consistent:</span> screened finish
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-sm px-4 py-1.5 rounded-full border border-white/20 bg-white/10 backdrop-blur text-white">
+                <span className="text-emerald-300 font-semibold">Reliable:</span> repeatable quality
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-sm px-4 py-1.5 rounded-full border border-white/20 bg-white/10 backdrop-blur text-white">
+                <span className="text-emerald-300 font-semibold">Scale:</span> high-volume production
+              </span>
+            </div>
             <a
               href="https://www.youtube.com/watch?v=tk2NOtHQ_KU"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-semibold text-primary flex items-center gap-1"
               data-testid="link-youtube-video"
             >
-              Open on YouTube <ExternalLink className="w-3 h-3" />
+              <Button variant="outline" className="gap-2 bg-white/10 backdrop-blur border-white/30 text-white">
+                <ExternalLink className="w-4 h-4" /> Watch Full Video on YouTube
+              </Button>
             </a>
           </div>
-        </Card>
+        </div>
       </section>
 
       <section className="bg-primary text-primary-foreground">
