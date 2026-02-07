@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Truck, TreePine, Mountain, Shovel, Leaf, Sprout, Phone, Sun, Container } from "lucide-react";
+import { ArrowRight, Truck, TreePine, Mountain, Shovel, Leaf, Sprout, Phone, Sun, Container, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import ProductCard from "@/components/product-card";
@@ -181,6 +181,64 @@ export default function HomePage() {
             <p className="text-sm text-muted-foreground">Connect your WooCommerce API keys to display products from your store.</p>
           </Card>
         )}
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 py-12 w-full">
+        <Card className="p-6 md:p-8" data-testid="card-topsoil-video">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-start">
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />
+                <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Screened Topsoil Production</span>
+              </div>
+              <h2 className="text-xl md:text-2xl font-bold mb-3" data-testid="text-video-heading">Screening Topsoil at Grillo Services</h2>
+              <p className="text-sm text-muted-foreground leading-relaxed mb-4" data-testid="text-video-description">
+                This video shows our crew screening topsoil on-site in Milford, CT — turning raw
+                material into a consistent, easy-to-work product. With the scale of our yard and
+                processing equipment, Grillo Services operates one of the <strong className="text-foreground">largest topsoil operations in
+                the Northeast</strong>, supplying everyone from homeowners fixing a small lawn area to
+                contractors and large-scale jobs that demand dependable volume.
+              </p>
+              <div className="flex flex-wrap gap-2 mb-4">
+                <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-foreground">
+                  <span className="text-primary font-semibold">Consistent:</span> screened finish
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-foreground">
+                  <span className="text-primary font-semibold">Reliable:</span> repeatable quality
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-foreground">
+                  <span className="text-primary font-semibold">Scale:</span> high-volume production
+                </span>
+              </div>
+            </div>
+            <div>
+              <div className="relative w-full aspect-video rounded-md overflow-hidden">
+                <iframe
+                  src="https://www.youtube.com/embed/tk2NOtHQ_KU"
+                  title="Screening Topsoil at Grillo Services"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 w-full h-full"
+                  data-testid="iframe-topsoil-video"
+                />
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center justify-between mt-4 pt-4 border-t flex-wrap gap-2">
+            <p className="text-xs text-muted-foreground">
+              Watch: Screening topsoil at Grillo Services
+            </p>
+            <a
+              href="https://www.youtube.com/watch?v=tk2NOtHQ_KU"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-semibold text-primary flex items-center gap-1"
+              data-testid="link-youtube-video"
+            >
+              Open on YouTube <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        </Card>
       </section>
 
       <section className="bg-primary text-primary-foreground">
