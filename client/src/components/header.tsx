@@ -129,7 +129,7 @@ export default function Header() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Link href="/dumpster-rental">
+            <Link href="/category/dumpsters">
               <Button variant="ghost" className="text-sm font-medium" data-testid="nav-dumpster">
                 Dumpster Rental
               </Button>
@@ -224,7 +224,7 @@ export default function Header() {
                         </Link>
                       ))}
                     </div>
-                    <Link href="/dumpster-rental" className="px-4 py-3 border-b text-sm font-medium">Dumpster Rental</Link>
+                    <Link href="/category/dumpsters" className="px-4 py-3 border-b text-sm font-medium">Dumpster Rental</Link>
                     <div className="border-b">
                       <p className="px-4 pt-3 pb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Products</p>
                       {productItems.map((item) => (
