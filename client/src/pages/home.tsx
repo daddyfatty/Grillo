@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Truck, TreePine, Mountain, Shovel, Leaf, Sprout, Phone, Sun, Container, ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
@@ -183,11 +183,13 @@ export default function HomePage() {
 
       <section className="max-w-7xl mx-auto px-4 py-6 w-full">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="text-center py-3" data-testid={`stat-${stat.label.toLowerCase().replace(/\s+/g, '-')}`}>
-              <p className="font-bold text-lg text-primary">{stat.label}</p>
-              <p className="text-sm text-muted-foreground">{stat.sub}</p>
-            </div>
+          {stats.map((stat, i) => (
+            <FadeUpOnView key={stat.label} delay={i * 150}>
+              <div className="text-center py-3" data-testid={`stat-${stat.label.toLowerCase().replace(/\s+/g, '-')}`}>
+                <p className="font-bold text-lg text-primary">{stat.label}</p>
+                <p className="text-sm text-muted-foreground">{stat.sub}</p>
+              </div>
+            </FadeUpOnView>
           ))}
         </div>
       </section>
@@ -376,6 +378,41 @@ export default function HomePage() {
           </Card>
         </div>
       </section>
+    </div>
+  );
+}
+
+function FadeUpOnView({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.unobserve(el);
+        }
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className="transition-all duration-600 ease-out"
+      style={{
+        opacity: isVisible ? 1 : 0,
+        transform: isVisible ? "translateY(0)" : "translateY(20px)",
+        transitionDelay: `${delay}ms`,
+      }}
+    >
+      {children}
     </div>
   );
 }
