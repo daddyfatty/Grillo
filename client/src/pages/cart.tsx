@@ -39,24 +39,11 @@ export default function CartPage() {
 
       const data = await response.json();
 
-      if (data.fallback) {
-        sessionStorage.setItem("checkout_items", JSON.stringify(data.all_items));
-        sessionStorage.setItem("checkout_wp_url", data.wp_url);
-        sessionStorage.setItem("checkout_url", data.checkout_url);
-        clearCart();
-        window.location.href = "/checkout-bridge";
-      } else {
-        const newTab = window.open(data.checkout_url, "_blank");
-        if (newTab) {
-          clearCart();
-        } else {
-          toast({
-            title: "Pop-up blocked",
-            description: "Please allow pop-ups for this site, then try again.",
-            variant: "destructive",
-          });
-        }
-      }
+      sessionStorage.setItem("checkout_items", JSON.stringify(data.all_items));
+      sessionStorage.setItem("checkout_wp_url", data.wp_url);
+      sessionStorage.setItem("checkout_url", data.checkout_url);
+      clearCart();
+      window.location.href = "/checkout-bridge";
     } catch (error) {
       toast({
         title: "Checkout Error",
@@ -211,7 +198,7 @@ export default function CartPage() {
             >
               {checkingOut ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Creating Order...
+                  <Loader2 className="w-4 h-4 animate-spin" /> Preparing Checkout...
                 </>
               ) : (
                 <>
@@ -221,7 +208,7 @@ export default function CartPage() {
             </Button>
 
             <p className="text-xs text-muted-foreground text-center mt-3" data-testid="text-checkout-note">
-              Your order will be created and you'll complete payment on our secure checkout page.
+              You'll complete shipping, scheduling, and payment on our secure checkout page.
             </p>
 
             <Separator className="my-4" />

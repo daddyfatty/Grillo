@@ -232,38 +232,6 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Cart is empty" });
       }
 
-      const lineItems = items.map((item: { product_id: number; quantity: number; variation_id?: number }) => {
-        const lineItem: any = { product_id: item.product_id, quantity: item.quantity };
-        if (item.variation_id) lineItem.variation_id = item.variation_id;
-        return lineItem;
-      });
-
-      try {
-        const url = `${WP_URL}/wp-json/wc/v3/orders?consumer_key=${WC_KEY}&consumer_secret=${WC_SECRET}`;
-        const response = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            status: "pending",
-            line_items: lineItems,
-            set_paid: false,
-          }),
-        });
-
-        if (response.ok) {
-          const order = await response.json();
-          const checkoutUrl = `${WP_URL}/checkout/order-pay/${order.id}/?pay_for_order=true&key=${order.order_key}`;
-          log(`Order created: #${order.id}, redirecting to checkout`, "woocommerce");
-          return res.json({ order_id: order.id, checkout_url: checkoutUrl });
-        }
-
-        const errorText = await response.text();
-        log(`WC order API returned ${response.status}: ${errorText.substring(0, 200)}`, "woocommerce");
-      } catch (wcError: any) {
-        log(`WC order API error: ${wcError.message}`, "woocommerce");
-      }
-
-      log("Falling back to add-to-cart URL approach", "woocommerce");
       const addToCartItems = items.map((item: { product_id: number; quantity: number; variation_id?: number }) => ({
         product_id: item.product_id,
         quantity: item.quantity,
@@ -273,9 +241,10 @@ export async function registerRoutes(
           : `${WP_URL}/?add-to-cart=${item.product_id}&quantity=${item.quantity}`,
       }));
 
+      log(`Checkout: ${items.length} item(s) → adding to WP cart, redirecting to normal checkout`, "woocommerce");
+
       res.json({
         checkout_url: `${WP_URL}/checkout/`,
-        fallback: true,
         wp_url: WP_URL,
         all_items: addToCartItems,
       });

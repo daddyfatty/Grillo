@@ -41,15 +41,17 @@ A modern React-based headless frontend for Grillo Services (grilloservices.com),
 
 ## Checkout Flow
 - When user clicks "Proceed to Checkout", the frontend calls POST /api/create-order with cart items
-- Backend first tries to create a WooCommerce order via wc/v3/orders API (requires write permissions on API key)
-- If that succeeds, redirects to /checkout/order-pay/{id}/?pay_for_order=true&key={key}
-- If API key is read-only, falls back to WooCommerce add-to-cart URL (?add-to-cart=ID&quantity=N)
-- Cart is cleared only after the new tab opens successfully
-- **Note**: For full multi-item checkout support, the WC API key needs Read/Write permissions (currently read-only)
+- Backend returns add-to-cart URLs for each item and the normal checkout URL
+- Frontend navigates to the checkout bridge page, which uses a hidden iframe to:
+  1. Clear the existing WordPress cart
+  2. Add each item to the WP cart via add-to-cart URLs
+  3. Redirect to the normal Elementor checkout page at grilloservices.com/checkout/
+- This preserves the full checkout experience: shipping options, delivery scheduling, payment methods
+- Cart is cleared from the React app before the bridge starts
 
 ## Recent Changes
-- 2026-02-07: Checkout flow - cart items now transfer to WooCommerce via order creation or add-to-cart URL
-- 2026-02-07: Hero section updated with spring lawn background image
+- 2026-02-07: Checkout flow fixed - now uses normal WP checkout instead of order-pay bypass page
+- 2026-02-07: Homepage updated to Father's Day theme with curated backyard project products
 - 2026-02-07: Product images changed to scale-to-fit (no cropping), natural aspect ratio
 - 2026-02-07: Product grids changed to 3-column layout
 - 2026-02-06: Initial build - headless WooCommerce frontend with full e-commerce flow
