@@ -106,12 +106,6 @@ export default function Header() {
       <nav className="bg-background border-b">
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 py-0">
           <div className="hidden lg:flex items-center gap-1">
-            <Link href="/">
-              <Button variant="ghost" className="text-sm font-medium" data-testid="nav-home">
-                Home
-              </Button>
-            </Link>
-
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="text-sm font-medium gap-1" data-testid="nav-order-online">
@@ -215,7 +209,6 @@ export default function Header() {
                     </form>
                   </div>
                   <nav className="flex flex-col">
-                    <Link href="/" className="px-4 py-3 border-b text-sm font-medium">Home</Link>
                     <div className="border-b">
                       <p className="px-4 pt-3 pb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Order Online</p>
                       {orderOnlineItems.map((item) => (
