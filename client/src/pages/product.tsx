@@ -83,12 +83,12 @@ export default function ProductPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
-          <div className="aspect-square overflow-hidden rounded-md bg-muted mb-3">
+          <div className="aspect-[4/3] overflow-hidden rounded-md bg-[#4a4a3e] mb-3">
             {currentImage ? (
               <img
                 src={currentImage.src}
                 alt={currentImage.alt || product.name}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
                 data-testid="img-product-main"
               />
             ) : (
