@@ -129,11 +129,11 @@ export default function Header() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <a href="https://www.grilloservices.com/dumpster-rental-ct/" data-testid="nav-dumpster">
-              <Button variant="ghost" className="text-sm font-medium">
+            <Link href="/category/dumpsters">
+              <Button variant="ghost" className="text-sm font-medium" data-testid="nav-dumpster">
                 Dumpster Rental
               </Button>
-            </a>
+            </Link>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -224,7 +224,7 @@ export default function Header() {
                         </Link>
                       ))}
                     </div>
-                    <a href="https://www.grilloservices.com/dumpster-rental-ct/" className="block px-4 py-3 border-b text-sm font-medium">Dumpster Rental</a>
+                    <Link href="/category/dumpsters" className="block px-4 py-3 border-b text-sm font-medium">Dumpster Rental</Link>
                     <div className="border-b">
                       <p className="px-4 pt-3 pb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Products</p>
                       {productItems.map((item) => (
