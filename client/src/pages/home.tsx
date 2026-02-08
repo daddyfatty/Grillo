@@ -62,7 +62,7 @@ const heroSlides = [
     eyebrow: "Winter Ready",
     eyebrowColor: "text-sky-300",
     title: "Stay Ahead of Ice and Snow This Winter",
-    subtitle: "Bulk road salt, ice melt, and sand/salt mix \u2014 delivered to your property or job site. Order online and we'll keep you stocked all season long.",
+    subtitle: "Bulk road salt, ice melt, and sand/salt mix \u2014 delivered to your property or job site. Order online and we'll keep you stocked all season long. Available for homeowners, contractors, and municipalities.",
     cta: "Shop Winter Products",
     ctaLink: "/category/winter-products",
   },
